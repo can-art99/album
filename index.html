@@ -110,6 +110,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
   <div id="nearBox"></div>
   <div class="shelf" id="shelf"></div>
   <button class="newalb" id="newAlb">+ Kendi albümünü oluştur</button>
+  <button class="hidbtn" id="hidBtn" hidden></button>
   <div id="recentBox"></div>
   <p class="foot">Veriler yalnızca bu cihazda saklanır. Ara sıra yedek almayı unutma.<br>Görseller: TMDB, Google Books, Open Library, Wikimedia Commons (fotoğrafçılarına teşekkürler).</p>
 </section>
@@ -248,6 +249,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
 .vb{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;margin:0 -2px}
 .vb button{flex:none;min-height:40px;padding:0 15px;border-radius:20px;background:var(--slot);font-weight:600;font-size:14px;color:var(--mut);transition:background .2s,color .2s}
 .vb button.on{background:var(--a);color:#fff}
+.hidbtn{display:block;margin:6px auto 0;min-height:44px;padding:0 16px;color:var(--mut);font-weight:600;font-size:14px;text-decoration:underline}.hidbtn[hidden]{display:none}
 .cprev{display:block;width:min(56%,240px);aspect-ratio:9/16;margin:10px auto 4px;border-radius:16px;background:#111318;box-shadow:0 18px 40px -20px rgba(0,0,0,.7);transition:opacity .2s}
 .cprev.busy{opacity:.55}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
@@ -300,6 +302,7 @@ const BUILTIN=[
  {id:'kitaplar',name:'Kitaplar',verb:'Okudum',past:'okudun',unit:'kitap',hue:174,glyph:'init',items:BOOKS.map(b=>mk(b[0],b[1],'',b[2]))}
 ];
 const VERBS=[['İzledim','izledin'],['Okudum','okudun'],['Gezdim','gezdin'],['Dinledim','dinledin'],['Oynadım','oynadın'],['Tattım','tattın'],['Denedim','denedin'],['Yaptım','yaptın'],['Topladım','topladın'],['Gittim','gittin']];
+const UNITS=['kart','kahve','mekan','yemek','tatlı','araba','film','dizi','kitap','şehir','ülke','oyun','şarkı','konser','müze','maç'];
 const SW=['#b8432f','#c0802f','#9c8a2c','#3f7f4f','#2d7a6d','#2a6f9e','#2a5ba8','#5b48b5','#8a3f8f','#b23a6a','#565b67'];
 const HUES=[350,24,45,174,212,262,300];
 const MEDALS=[[25,'Bronz','#b8743a'],[50,'Gümüş','#8a929e'],[75,'Altın','#d9a400'],[100,'Tamam','#ff4d3d']];
@@ -330,7 +333,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const trDate=s=>{if(!s)return'';const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})};
 const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
-const albums=()=>BUILTIN.filter(a=>!S.hidden.includes(a.id)).concat(S.custom);
+const allAlbums=()=>BUILTIN.concat(S.custom);
+const albums=()=>allAlbums().filter(a=>!S.hidden.includes(a.id));
+const hiddenAlbums=()=>allAlbums().filter(a=>S.hidden.includes(a.id));
 const findAlb=id=>albums().find(a=>a.id===id);
 const gotOf=a=>S.got[a.id]||(S.got[a.id]={});
 const count=a=>{const g=S.got[a.id]||{};return a.items.filter(i=>g[i.id]).length};
@@ -345,19 +350,29 @@ const glyph=(a,i)=>a.glyph==='plate'?i.y:a.glyph==='year'&&i.y?i.y:i.t.split(/\s
 let tt;
 function toast(m,act){clearTimeout(tt);const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast';const t=document.createElement('span');t.textContent=m;d.appendChild(t);if(act){const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{clearTimeout(tt);d.remove();act.fn()};d.appendChild(b)}document.body.appendChild(d);tt=setTimeout(()=>d.remove(),act?5000:2600)}
 
-// ---------- Kaydırarak silme ----------
+// ---------- Kaydırarak silme / gizleme ----------
 const trashSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+const hideSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.5 6.6C3.9 8.4 2.5 12 2.5 12s3.5 7 9.5 7a9.6 9.6 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 const SWO=96;
 function swSet(row,x){row.querySelector('.alb').style.transform=x?`translateX(${x}px)`:'';row.querySelector('.swdel').style.width=x?Math.max(0,-x-8)+'px':''}
 function swClose(except){document.querySelectorAll('.swr.open').forEach(r=>{if(r!==except){r.classList.remove('open');swSet(r,0)}})}
 function removeAlbum(id){
-  const a=findAlb(id);if(!a)return;const got=S.got[id];let at=-1;
-  if(a.custom){at=S.custom.indexOf(a);S.custom.splice(at,1);delete S.got[id]}else S.hidden.push(id);
-  save();renderHome();
+  const a=findAlb(id);if(!a)return;
+  if(!a.custom){S.hidden.push(id);save();renderHome();toast(`${a.name} gizlendi`,{label:'Geri al',fn:()=>{showAlbum(id);route()}});return}
+  const got=S.got[id],at=S.custom.indexOf(a);S.custom.splice(at,1);delete S.got[id];save();renderHome();
   let undone=false;
-  toast(`${a.name} ${a.custom?'silindi':'gizlendi'}`,{label:'Geri al',fn:()=>{undone=true;if(a.custom){S.custom.splice(at,0,a);if(got)S.got[id]=got}else S.hidden=S.hidden.filter(x=>x!==id);save();route()}});
+  toast(`${a.name} silindi`,{label:'Geri al',fn:()=>{undone=true;S.custom.splice(at,0,a);if(got)S.got[id]=got;save();route()}});
   // Fotoğraflar geri alma süresi dolunca silinir
-  if(a.custom)setTimeout(async()=>{if(undone||S.custom.some(x=>x.id===id))return;for(const k of [...PH.keys()].filter(k=>k.startsWith(id+'/'))){try{await PDB.del(k)}catch(e){}PH.delete(k)}},6000);
+  setTimeout(async()=>{if(undone||S.custom.some(x=>x.id===id))return;for(const k of [...PH.keys()].filter(k=>k.startsWith(id+'/'))){try{await PDB.del(k)}catch(e){}PH.delete(k)}},6000);
+}
+function showAlbum(id){S.hidden=S.hidden.filter(x=>x!==id);save()}
+function hiddenSheet(){
+  sheet(`<h2>Gizlenen albümler</h2><p class="sub">Kartların ve notların duruyor.</p>
+  <div class="acts" id="hid" style="flex-direction:column;margin-top:0">${hiddenAlbums().map(a=>`<button class="btn ghost" style="flex:none" data-show="${esc(a.id)}">${esc(a.name)} · Geri getir</button>`).join('')}</div>
+  <div class="acts"><button class="btn" id="cl">Kapat</button></div>`,s=>{
+    s.querySelector('#cl').onclick=close;
+    s.querySelector('#hid').onclick=e=>{const b=e.target.closest('[data-show]');if(!b)return;showAlbum(b.dataset.show);renderHome();if(hiddenAlbums().length)hiddenSheet();else close();toast('Albüm geri geldi')};
+  });
 }
 (()=>{const shelf=$('#shelf');let d=null,block=false;
   shelf.addEventListener('pointerdown',e=>{block=false;const al=e.target.closest('.alb');if(!al||e.button)return;const row=al.parentNode;d={row,x:e.clientX,y:e.clientY,base:row.classList.contains('open')?-SWO:0,cur:0,on:false,id:e.pointerId};swClose(row)});
@@ -384,7 +399,8 @@ function renderHome(){
   }else $('#nearBox').innerHTML=`<div class="near start"><span class="blobs">${all.slice(0,5).map((a,k)=>`<i style="background:${acc(a)};--k:${k}"></i>`).join('')}</span><div class="nearmain"><span><small>Hadi başla</small><b>İlk kartını yapıştır</b><small>Sağ üstteki + ile albümünü seç</small></span></div><button class="plus" id="plusBtn" aria-label="Albüm seç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
   $('#shelf').innerHTML=all.map((a,k)=>{const c=count(a),p=pct(a),m=medalOf(p),cv=covers(a);
     const fan=cv.length?cv.map(x=>thumb(x)).join(''):`<i class="txt">${esc(a.name.slice(0,1))}</i>`;
-    return `<div class="swr" style="--d:${k*50}ms"><button class="swdel" data-del="${esc(a.id)}" tabindex="-1">${trashSvg}<span>${a.custom?'Sil':'Gizle'}</span></button><button class="alb" style="--a:${acc(a)}" data-open="${esc(a.id)}"><span class="fan">${fan}</span><span class="ai"><h3>${esc(a.name)}</h3><span class="meta">${c} / ${a.items.length} ${esc(a.unit||'kart')}${m?` · <b class="md" style="color:${m[2]}">${m[1]}</b>`:''}</span><span class="bar"><i style="width:${p}%"></i></span></span><span class="pc">%${p}</span></button></div>`}).join('');
+    return `<div class="swr" style="--d:${k*50}ms"><button class="swdel" data-del="${esc(a.id)}" tabindex="-1">${a.custom?trashSvg:hideSvg}<span>${a.custom?'Sil':'Gizle'}</span></button><button class="alb" style="--a:${acc(a)}" data-open="${esc(a.id)}"><span class="fan">${fan}</span><span class="ai"><h3>${esc(a.name)}</h3><span class="meta">${c} / ${a.items.length} ${esc(a.unit||'kart')}${m?` · <b class="md" style="color:${m[2]}">${m[1]}</b>`:''}</span><span class="bar"><i style="width:${p}%"></i></span></span><span class="pc">%${p}</span></button></div>`}).join('');
+  const hn=hiddenAlbums().length;$('#hidBtn').hidden=!hn;$('#hidBtn').textContent=`Gizlenen albümler (${hn})`;
   const rec=[];all.forEach(a=>{const g=S.got[a.id]||{};a.items.forEach(i=>{if(g[i.id])rec.push([g[i.id].ts||0,a,i])})});
   rec.sort((x,y)=>y[0]-x[0]);
   $('#recentBox').innerHTML=rec.length?`<div class="sec"><h2>Son yapıştırılanlar</h2></div><div class="recent">${rec.slice(0,12).map(([,a,i])=>stk(a,i,true,'data-open="'+esc(a.id)+'"')).join('')}</div>`:'';
@@ -462,6 +478,7 @@ function newAlbum(edit){
   const aid=edit?edit.id:'c'+Date.now().toString(36);
   let rows=edit?edit.items.map(i=>({id:i.id,t:i.t,s:i.s||'',url:i.img||'',had:!!i.img})):[{t:'',s:''},{t:'',s:''},{t:'',s:''}];
   const removed=[];
+  let unit=(edit&&edit.unit)||'kart';
   const camSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const xSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   sheet(`<div class="ed" style="--a:${color}">
@@ -469,6 +486,8 @@ function newAlbum(edit){
   <div class="edprev"><span class="fan" id="pf"></span><span><b id="pn">Albüm adı</b><small id="pc"></small></span></div>
   <label for="an">Albüm adı</label><input type="text" id="an" class="big" maxlength="40" placeholder="Örn. Kadıköy'ün kahvecileri" value="${esc(edit?edit.name:'')}" autocomplete="off">
   <label>Renk</label><div class="sw" id="sw">${SW.map(c=>`<button data-c="${c}" style="--c:${c}" class="${c===color?'on':''}" aria-label="Renk"></button>`).join('')}</div>
+  <label>Kart türü</label><div class="vb" id="ut">${UNITS.map(u=>`<button data-u="${u}" class="${u===unit?'on':''}">${u[0].toLocaleUpperCase('tr')+u.slice(1)}</button>`).join('')}</div>
+  <input type="text" id="uc" maxlength="20" placeholder="Listede yoksa yaz: plak, parfüm..." value="${esc(UNITS.includes(unit)?'':unit)}" autocomplete="off">
   <label>Kart toplayınca</label><div class="vb" id="vb">${VERBS.map((v,k)=>`<button data-k="${k}" class="${k===verb?'on':''}">${v[0]}</button>`).join('')}</div>
   <div class="rh"><label>Kartlar <span id="rc"></span></label><button class="lnk" id="bulkT">Toplu ekle</button></div>
   <div class="bulk" id="bulk" hidden><textarea id="bt" placeholder="Her satıra bir kart&#10;Tire ile alt bilgi: Moda Kahve - Moda"></textarea><button class="btn ghost" id="bAdd">Listeye ekle</button></div>
@@ -479,12 +498,15 @@ function newAlbum(edit){
   <input type="file" id="fi" accept="image/*" hidden></div>`,sh=>{
     sh.classList.add('tall');
     const q=x=>sh.querySelector(x),ed=q('.ed');let photoRow=-1;
-    const prev=()=>{const nm=q('#an').value.trim();q('#pn').textContent=nm||'Albüm adı';const live=rows.filter(r=>r.t.trim());q('#pc').textContent=`${live.length} kart · ${VERBS[verb][0]}`;q('#rc').textContent=live.length?`(${live.length})`:'';
+    const prev=()=>{const nm=q('#an').value.trim();q('#pn').textContent=nm||'Albüm adı';const live=rows.filter(r=>r.t.trim());q('#pc').textContent=`${live.length} ${unit} · ${VERBS[verb][0]}`;q('#rc').textContent=live.length?`(${live.length})`:'';
       q('#pf').innerHTML=(live.length?live:[{t:nm||'A'}]).slice(0,3).map(r=>r.url?`<i><img src="${esc(r.url)}" alt=""></i>`:`<i class="txt">${esc((r.t||'?').trim().slice(0,1).toLocaleUpperCase('tr'))}</i>`).join('')};
     const draw=(focus)=>{q('#rows').innerHTML=rows.map((r,k)=>`<div class="er" data-k="${k}"><button class="ph${r.url?' has':''}" data-ph="${k}" aria-label="Fotoğraf ekle">${r.url?`<img src="${esc(r.url)}" alt="">`:camSvg}</button><span class="ein"><input type="text" data-f="t" data-k="${k}" placeholder="Kart adı" value="${esc(r.t)}" maxlength="60"><input type="text" data-f="s" data-k="${k}" placeholder="Alt bilgi (isteğe bağlı)" value="${esc(r.s)}" maxlength="60"></span><button class="rm" data-rm="${k}" aria-label="Kartı sil">${xSvg}</button></div>`).join('');prev();
       if(focus!=null){const el=q(`#rows input[data-k="${focus}"][data-f="t"]`);if(el){el.focus();el.scrollIntoView({block:'center',behavior:'smooth'})}}};
     draw();
     q('#an').oninput=prev;
+    const markU=()=>q('#ut').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.u===unit));
+    q('#ut').onclick=e=>{const b=e.target.closest('button');if(!b)return;unit=b.dataset.u;q('#uc').value='';markU();prev()};
+    q('#uc').oninput=e=>{unit=e.target.value.trim().toLocaleLowerCase('tr')||'kart';markU();prev()};
     q('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;ed.style.setProperty('--a',color);q('#sw').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
     q('#vb').onclick=e=>{const b=e.target.closest('button');if(!b)return;verb=+b.dataset.k;q('#vb').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));prev()};
     q('#rows').oninput=e=>{const t=e.target;if(t.dataset.k==null)return;rows[+t.dataset.k][t.dataset.f]=t.value;prev()};
@@ -502,7 +524,7 @@ function newAlbum(edit){
       const live=rows.filter(r=>r.t.trim());if(!live.length)return toast('En az bir kart ekle');
       const used=new Set(live.filter(r=>r.id).map(r=>r.id));const items=live.map(r=>{if(!r.id){const b=slug(r.t)||'kart';let id=b,n=2;while(used.has(id))id=b+'-'+n++;used.add(id);r.id=id}return{id:r.id,t:r.t.trim(),s:r.s.trim()}});
       const a=edit||{id:aid,custom:true};
-      Object.assign(a,{name,verb:VERBS[verb][0],past:VERBS[verb][1],unit:'kart',color,hue:0,glyph:'init',items,custom:true});
+      Object.assign(a,{name,verb:VERBS[verb][0],past:VERBS[verb][1],unit,color,hue:0,glyph:'init',items,custom:true});
       if(!edit)S.custom.push(a);
       try{for(const r of live){const key=a.id+'/'+r.id;if(r.blob){await PDB.put(key,r.blob);const old=PH.get(key);if(old&&old!==r.url)URL.revokeObjectURL(old);PH.set(key,r.url)}else if(r.cleared){await PDB.del(key);PH.delete(key)}}
         for(const r of removed.concat(rows.filter(r=>!r.t.trim()&&r.id))){const key=a.id+'/'+r.id;if(PH.has(key)){await PDB.del(key);PH.delete(key)}}}catch(err){toast('Fotoğraflar kaydedilemedi')}
@@ -520,8 +542,7 @@ function backup(){
   <div class="acts" style="margin-top:0"><button class="btn" id="dl">Yedeği indir</button><button class="btn ghost" id="cp">Yedeği kopyala</button></div>
   <label for="fi">Yedekten geri yükle</label><input type="file" id="fi" accept=".json,application/json,text/plain">
   <label for="pt">ya da kopyaladığın yedeği yapıştır</label><textarea id="pt" placeholder='{"got":...}'></textarea>
-  <div class="acts"><button class="btn ghost" id="cl">Kapat</button><button class="btn" id="im">Yapıştırılanı yükle</button></div>
-  ${S.hidden.length?`<label>Gizlenen albümler</label><div class="acts" id="hid" style="flex-direction:column;margin-top:0">${BUILTIN.filter(a=>S.hidden.includes(a.id)).map(a=>`<button class="btn ghost" data-show="${a.id}">${esc(a.name)} · Geri getir</button>`).join('')}</div>`:''}`,s=>{
+  <div class="acts"><button class="btn ghost" id="cl">Kapat</button><button class="btn" id="im">Yapıştırılanı yükle</button></div>`,s=>{
     const hid=s.querySelector('#hid');if(hid)hid.onclick=e=>{const b=e.target.closest('[data-show]');if(!b)return;S.hidden=S.hidden.filter(x=>x!==b.dataset.show);save();b.remove();route();toast('Albüm geri geldi')};
     const data=async()=>{const ph={};try{const all=await PDB.all();for(const[k,v]of Object.entries(all))ph[k]=await toData(v)}catch(e){}return JSON.stringify({v:2,at:new Date().toISOString(),got:S.got,custom:JSON.parse(JSON.stringify(S.custom,(k,v)=>k==='img'?undefined:v)),photos:ph})};
     s.querySelector('#dl').onclick=async()=>{try{const u=URL.createObjectURL(new Blob([await data()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='album-yedek-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Yedek indirildi')}catch(e){toast('İndirilemedi, kopyalamayı dene')}};
@@ -674,7 +695,7 @@ document.addEventListener('click',e=>{
 $('#filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#filt button').forEach(x=>x.classList.toggle('on',x===b));renderGrid()};
 $('#q').oninput=renderGrid;
 $('#newAlb').onclick=()=>newAlbum(null);
-$('#setBtn').onclick=myCard;
+$('#setBtn').onclick=myCard;$('#hidBtn').onclick=hiddenSheet;
 route();
 PDB.all().then(o=>{const ks=Object.keys(o);if(!ks.length)return;ks.forEach(k=>PH.set(k,URL.createObjectURL(o[k])));attachPhotos();if(cur)renderAlbum();else renderHome()}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
