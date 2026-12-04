@@ -104,7 +104,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
 <section id="home" class="wrap">
   <header class="top">
     <div class="logo">Albüm<i>.</i></div>
-    <button class="icon" id="setBtn" aria-label="Ayarlar ve yedek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>
+    <button class="icon" id="setBtn" aria-label="Kişisel kartını oluştur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg></button>
   </header>
   <p class="total" id="total"></p>
   <div id="nearBox"></div>
@@ -248,6 +248,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
 .vb{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;margin:0 -2px}
 .vb button{flex:none;min-height:40px;padding:0 15px;border-radius:20px;background:var(--slot);font-weight:600;font-size:14px;color:var(--mut);transition:background .2s,color .2s}
 .vb button.on{background:var(--a);color:#fff}
+.cprev{display:block;width:min(56%,240px);aspect-ratio:9/16;margin:10px auto 4px;border-radius:16px;background:#111318;box-shadow:0 18px 40px -20px rgba(0,0,0,.7);transition:opacity .2s}
+.cprev.busy{opacity:.55}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--slot);font-weight:600;font-size:14px;color:var(--mut)}
+.pick button.on{background:var(--a);color:#fff}
+.sheet .lnkrow{display:flex;justify-content:space-between;margin-top:8px}
+.sheet .lnkrow button{min-height:44px;color:var(--mut);text-decoration:underline}
+.btn:disabled{opacity:.4}
 .rh{display:flex;justify-content:space-between;align-items:center;margin-top:16px}.rh label{margin:0}.rh label span{color:var(--mut);font-weight:600}
 .lnk{color:var(--a);font-weight:700;font-size:14px;min-height:36px;filter:brightness(1.3)}
 .bulk{margin-top:8px;display:grid;gap:8px}.bulk[hidden]{display:none}
@@ -525,6 +533,75 @@ function backup(){
   });
 }
 
+// ---------- Kişisel kart ----------
+const IMGC=new Map();
+function loadImg(src){if(!IMGC.has(src))IMGC.set(src,new Promise(res=>{const m=new Image();const local=/^(blob|data):/.test(src);if(!local){m.crossOrigin='anonymous';m.referrerPolicy='no-referrer'}
+  const t=setTimeout(()=>done(null),6000);const done=v=>{clearTimeout(t);if(!v)IMGC.delete(src);res(v)};m.onload=()=>done(m);m.onerror=()=>done(null);m.src=local?src:src+(src.includes('?')?'&':'?')+'cc=1'}));return IMGC.get(src)}
+async function drawCard(cv,o){
+  const picked=albums().filter(a=>o.ids.has(a.id)).map(a=>{const g=S.got[a.id]||{};const list=a.items.filter(i=>g[i.id]&&(g[i.id].d||'').startsWith(o.since)).map(i=>({a,i,g:g[i.id]}));return{a,list}}).filter(x=>x.list.length);
+  const recent=picked.flatMap(x=>x.list).sort((x,y)=>(y.g.r||0)-(x.g.r||0)||(y.g.ts||0)-(x.g.ts||0));
+  const total=recent.length;
+  const tiles=picked.slice(0,8),tileRows=Math.ceil(tiles.length/2),top=600,covTop=top+tileRows*214+20;
+  const covRows=Math.max(0,Math.min(2,Math.floor((1810-covTop)/342))),shown=recent.slice(0,covRows*4);
+  const imgs=await Promise.all(shown.map(x=>x.i.img?loadImg(x.i.img):null));
+  try{await Promise.all([800,700,500].map(w=>document.fonts.load(w+' 40px Rubik')))}catch(e){}
+  if(o.stale())return null;
+  cv.width=1080;cv.height=1920;const c=cv.getContext('2d');
+  const box=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+  const font=(w,px)=>c.font=`${w} ${px}px Rubik,system-ui,sans-serif`;
+  const fit=(t,max)=>{if(c.measureText(t).width<=max)return t;while(t&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t.trim()+'…'};
+  c.fillStyle='#111318';c.fillRect(0,0,1080,1920);
+  const glow=c.createRadialGradient(900,0,0,900,0,900);glow.addColorStop(0,'rgba(255,77,61,.28)');glow.addColorStop(1,'rgba(255,77,61,0)');c.fillStyle=glow;c.fillRect(0,0,1080,950);
+  c.textBaseline='alphabetic';c.textAlign='left';
+  font(800,60);c.fillStyle='#eef0f4';c.fillText('Albüm',60,130);c.fillStyle='#ff4d3d';c.fillText('.',60+c.measureText('Albüm').width,130);
+  font(800,72);c.fillStyle='#eef0f4';c.fillText(fit(o.name?o.name:'Koleksiyonum',960),60,270);
+  font(500,36);c.fillStyle='#9aa0ad';c.fillText(o.label,60,330);
+  font(800,200);c.fillStyle='#fff';c.fillText(String(total),52,530);const tw=c.measureText(String(total)).width;
+  font(700,48);c.fillStyle='#9aa0ad';c.fillText('kart',80+tw,468);c.fillText('topladım',80+tw,528);
+  tiles.forEach((x,k)=>{const wide=k===tiles.length-1&&tiles.length%2===1,w=wide?960:468,X=60+(k%2)*492,Y=top+Math.floor(k/2)*214;
+    box(X,Y,w,190,34);c.fillStyle=acc(x.a);c.fill();
+    c.fillStyle='#fff';font(800,86);const n=String(x.list.length);c.fillText(n,X+32,Y+108);const nw=c.measureText(n).width;
+    font(700,34);c.fillText(fit(`${x.a.unit||'kart'} ${(x.a.verb||'Topladım').toLocaleLowerCase('tr')}`,w-nw-80),X+48+nw,Y+106);
+    font(500,29);c.globalAlpha=.82;c.fillText(fit(x.a.name,w-64),X+32,Y+160);c.globalAlpha=1});
+  shown.forEach((x,k)=>{const X=60+(k%4)*244,Y=covTop+Math.floor(k/4)*342,w=228,h=326,m=imgs[k];
+    c.save();box(X,Y,w,h,22);c.fillStyle=acc(x.a);c.fill();c.clip();
+    if(m){const z=Math.max(w/m.naturalWidth,h/m.naturalHeight);c.drawImage(m,X+(w-m.naturalWidth*z)/2,Y+(h-m.naturalHeight*z)/2,m.naturalWidth*z,m.naturalHeight*z)}
+    else{c.fillStyle='#fff';font(700,28);let line='',ly=Y+56;for(const word of x.i.t.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w-36){c.fillText(line,X+18,ly);line=word;ly+=36}else line=t}c.fillText(fit(line,w-36),X+18,ly)}
+    c.restore();box(X,Y,w,h,22);c.strokeStyle='#eef0f4';c.lineWidth=6;c.stroke()});
+  font(500,30);c.fillStyle='#6b7080';c.textAlign='center';c.fillText('can-art99.github.io/album',540,1872);
+  return total;
+}
+function myCard(){
+  const all=albums(),have=all.filter(a=>count(a));
+  const ids=new Set(have.map(a=>a.id));let per=0,name='',seq=0,blob=null;
+  try{name=localStorage.getItem('album-name')||''}catch(e){}
+  const PER=[['Tüm zamanlar',()=>''],['Bu yıl',()=>ymd().slice(0,4)],['Bu ay',()=>ymd().slice(0,7)]];
+  sheet(`<h2>Kartın</h2><p class="sub">Topladıklarından paylaşılabilir bir görsel.</p>
+  <canvas class="cprev busy" id="cc" width="1080" height="1920"></canvas>
+  <label for="cn">Kartın başlığı</label><input type="text" id="cn" maxlength="24" placeholder="Koleksiyonum" value="${esc(name)}" autocomplete="off">
+  <label>Dönem</label><div class="pick" id="cper" style="--a:var(--acc)">${PER.map((x,k)=>`<button data-k="${k}" class="${k?'':'on'}">${x[0]}</button>`).join('')}</div>
+  <label>Albümler</label><div class="pick" id="calb">${have.length?have.map(a=>`<button data-id="${esc(a.id)}" class="on" style="--a:${acc(a)}">${esc(a.name)}</button>`).join(''):'<p class="sub">Önce bir kart yapıştır.</p>'}</div>
+  <div class="acts"><button class="btn ghost" id="cx">Kapat</button><button class="btn" id="cs" disabled>Paylaş / Kaydet</button></div>
+  <div class="lnkrow"><button id="cb">Yedek ve ayarlar</button></div>`,s=>{
+    const q=x=>s.querySelector(x),cv=q('#cc');let tm;
+    const render=async()=>{const me=++seq;blob=null;q('#cs').disabled=true;cv.classList.add('busy');
+      const tmp=document.createElement('canvas');const now=new Date();
+      const label=per===0?trDate(ymd())+' itibarıyla':per===1?now.getFullYear()+' yılında':now.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+      const total=await drawCard(tmp,{ids,name:name.trim(),since:PER[per][1](),label,stale:()=>me!==seq});
+      if(total===null||me!==seq)return;
+      cv.getContext('2d').drawImage(tmp,0,0);cv.classList.remove('busy');
+      tmp.toBlob(b=>{if(me!==seq)return;blob=b;q('#cs').disabled=!b||!total},'image/png')};
+    q('#cn').oninput=e=>{name=e.target.value;try{localStorage.setItem('album-name',name)}catch(x){}seq++;blob=null;q('#cs').disabled=true;clearTimeout(tm);tm=setTimeout(render,350)};
+    q('#cper').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=+b.dataset.k;q('#cper').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()};
+    q('#calb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;ids.has(id)?ids.delete(id):ids.add(id);b.classList.toggle('on',ids.has(id));render()};
+    q('#cs').onclick=async()=>{if(!blob)return;const f=new File([blob],'album-kartim-'+ymd()+'.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+      const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Kart indirildi')};
+    q('#cx').onclick=close;q('#cb').onclick=backup;
+    render();
+  });
+}
+
 // ---------- Çark ----------
 let W=null;
 function openWheel(btn){
@@ -597,7 +674,7 @@ document.addEventListener('click',e=>{
 $('#filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#filt button').forEach(x=>x.classList.toggle('on',x===b));renderGrid()};
 $('#q').oninput=renderGrid;
 $('#newAlb').onclick=()=>newAlbum(null);
-$('#setBtn').onclick=backup;
+$('#setBtn').onclick=myCard;
 route();
 PDB.all().then(o=>{const ks=Object.keys(o);if(!ks.length)return;ks.forEach(k=>PH.set(k,URL.createObjectURL(o[k])));attachPhotos();if(cur)renderAlbum();else renderHome()}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
