@@ -235,7 +235,7 @@ html.locked,html.locked body{overflow:hidden}
 
 <style>
 .veil{position:fixed;inset:0;background:rgba(10,12,16,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
-.sheet{overscroll-behavior:contain;background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px max(18px,env(safe-area-inset-left)) calc(22px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .25s ease-out}
+.sheet{overscroll-behavior:contain;background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px max(18px,env(safe-area-inset-left)) calc(22px + env(safe-area-inset-bottom));max-height:90vh;max-height:88dvh;overflow:auto;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:0}}@keyframes fade{from{opacity:0}}
 .sheet h2{font-size:24px;font-weight:800;margin-bottom:4px}
 .sheet .sub{color:var(--mut);margin:0 0 16px}
@@ -274,7 +274,7 @@ html.locked,html.locked body{overflow:hidden}
 .wgo svg{width:15px;height:15px}
 .wgo:active{transform:scale(.94)}
 .whint{margin:0;color:rgba(255,255,255,.75);font-size:13px;font-weight:600;letter-spacing:.01em}
-.sheet.tall{max-height:94vh;padding-top:0}
+.sheet.tall{max-height:88vh;max-height:86dvh;padding-top:0}
 .ed{--a:#888}
 .edh{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0 -2px;padding:14px 0 10px;background:var(--card)}
 .edh h2{text-align:center;font-size:17px;font-weight:700;margin:0}
@@ -313,7 +313,7 @@ html.locked,html.locked body{overflow:hidden}
 .rm{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--mut)}.rm svg{width:16px;height:16px}
 .addr{width:100%;min-height:48px;margin-top:8px;border-radius:14px;border:1.5px dashed var(--line);color:var(--mut);font-weight:700}
 .edf{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));display:flex;gap:10px;margin:14px -2px 0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--card) 30%)}
-.edf .btn{flex:1;min-height:50px;border-radius:14px}.edf .btn.danger{flex:0 0 auto;padding:0 18px}
+.edf .btn{flex:1;min-height:50px;border-radius:14px}.edf .btn.danger,.edf .btn.ghost{flex:0 0 auto;padding:0 18px}
 .ed .btn:not(.danger):not(.ghost){background:var(--a);color:#fff}
 .toast button{flex:none;white-space:nowrap;margin-left:14px;font-weight:800;color:var(--acc);min-height:32px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
 .toast{display:flex;align-items:center;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90vw;animation:up .25s}
@@ -613,7 +613,7 @@ function newAlbum(edit){
   <div id="rows"></div>
   <button class="addr" id="addr">+ ${L('Kart ekle','Add card')}</button>
   <p class="hint">${L('Fotoğraflar sadece bu telefonda saklanır, yedeğe de eklenir.','Photos stay on this phone and are included in backups.')}</p>
-  <div class="edf">${edit?'<button class="btn danger" id="del">'+L('Sil','Delete')+'</button>':''}<button class="btn" id="ok">${edit?L('Kaydet','Save'):L('Oluştur','Create')}</button></div>
+  <div class="edf">${edit?'<button class="btn danger" id="del">'+L('Sil','Delete')+'</button>':''}<button class="btn ghost" id="cx">${L('Vazgeç','Cancel')}</button><button class="btn" id="ok">${edit?L('Kaydet','Save'):L('Oluştur','Create')}</button></div>
   <input type="file" id="fi" accept="image/*" hidden></div>`,sh=>{
     sh.classList.add('tall');
     const q=x=>sh.querySelector(x),ed=q('.ed');let photoRow=-1;
@@ -637,7 +637,7 @@ function newAlbum(edit){
     q('#addr').onclick=()=>{rows.push({t:'',s:''});draw(rows.length-1)};
     q('#bulkT').onclick=()=>{const b=q('#bulk');b.hidden=!b.hidden;if(!b.hidden)q('#bt').focus()};
     q('#bAdd').onclick=()=>{const lines=q('#bt').value.split('\n').map(l=>l.trim()).filter(Boolean);if(!lines.length)return;rows=rows.filter(r=>r.t.trim()||r.url);lines.forEach(l=>{const k=l.indexOf(' - ');rows.push({t:(k>0?l.slice(0,k):l).trim(),s:k>0?l.slice(k+3).trim():''})});q('#bt').value='';q('#bulk').hidden=true;draw();toast(L(`${lines.length} kart eklendi`,`${lines.length} cards added`))};
-    q('#ex').onclick=close;
+    q('#ex').onclick=close;q('#cx').onclick=close;
     q('#ok').onclick=async()=>{
       const name=q('#an').value.trim();if(!name){q('#an').focus();return toast(L('Albüme bir ad ver','Name your album'))}
       const live=rows.filter(r=>r.t.trim());if(!live.length)return toast(L('En az bir kart ekle','Add at least one card'));
@@ -652,7 +652,6 @@ function newAlbum(edit){
     let armed=false;const d=q('#del');if(d)d.onclick=async e=>{if(!armed){armed=true;e.target.textContent=L('Emin misin?','Sure?');return}
       for(const k of [...PH.keys()].filter(k=>k.startsWith(edit.id+'/'))){try{await PDB.del(k)}catch(e){}PH.delete(k)}
       S.custom=S.custom.filter(x=>x!==edit);delete S.got[edit.id];save();close();location.hash='';toast(L('Albüm silindi','Album deleted'))};
-    if(!edit)setTimeout(()=>q('#an').focus({preventScroll:true}),350);
   });
 }
 
