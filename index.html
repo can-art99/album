@@ -107,7 +107,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
     <button class="icon" id="setBtn" aria-label="Kişisel kartını oluştur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg></button>
   </header>
   <p class="total" id="total"></p>
+  <div id="bkBox"></div>
   <div id="nearBox"></div>
+  <button class="chipbtn homechip" id="rndAll">🎲 Bugün ne yapsam?</button>
   <div class="shelf" id="shelf"></div>
   <button class="newalb" id="newAlb">+ Kendi albümünü oluştur</button>
   <button class="hidbtn" id="hidBtn" hidden></button>
@@ -164,6 +166,18 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
 .stk.pic .cap .s{opacity:.8;font-size:10.5px;line-height:1.25;margin-top:2px;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stk.got.pic .cap{opacity:0;transition:opacity .2s}
 .stk.got.pic:not(:has(img)) .cap,.stk.got.pic:hover .cap,.stk.got.pic:focus-visible .cap{opacity:1}
+.stk.got.pic.named .cap{opacity:1}
+.stk .wb{position:absolute;top:0;right:0;z-index:4;width:38px;height:38px;display:grid;place-items:center;color:var(--mut)}
+.stk .wb svg{width:19px;height:19px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.stk .wb.on{color:#ffc43d}.stk .wb.on svg{fill:currentColor}
+.stk.miss.pic.wanted{border-color:#ffc43d}.stk.miss.wanted{border-color:#ffc43d}
+.stk.miss.pic.wanted img{opacity:.45;filter:none}
+.tools{display:flex;gap:8px;margin:0 0 14px}
+.chipbtn{min-height:42px;padding:0 16px;border-radius:21px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px}
+.homechip{display:block;width:100%;margin:-10px 0 18px}
+.bkn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;margin-bottom:16px;border-radius:18px;background:var(--card);border:1px solid #ffc43d}
+.bkn p{flex:1 1 100%;font-size:14px}.bkn .btn{flex:1}
+.rpic{display:block;width:150px;aspect-ratio:2/3;object-fit:cover;border-radius:14px;margin:6px auto 12px}
 .stk.miss.pic{border-style:dashed}
 .stk.miss.pic img{opacity:.2;filter:grayscale(1) contrast(.9)}
 .stk.miss.pic .cap{background:none;color:var(--mut)}
@@ -185,9 +199,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
     <div class="tools">
       <input id="q" type="search" placeholder="Albümde ara" autocomplete="off">
       <div class="seg" id="filt">
-        <button data-f="all" class="on">Tümü</button><button data-f="got">Toplanan</button><button data-f="miss">Eksik</button>
+        <button data-f="all" class="on">Tümü</button><button data-f="got">Toplanan</button><button data-f="miss">Eksik</button><button data-f="want">İstek</button>
       </div>
     </div>
+    <div class="tools"><button class="chipbtn" id="rnd">🎲 Rastgele öner</button></div>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -294,12 +309,18 @@ const BOOKS=[["Kürk Mantolu Madonna","Sabahattin Ali · 1943","https://books.go
 
 const slug=s=>s.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'}[c])).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const mk=(t,s,y,img)=>({id:slug(t),t,s,y,img});
+const YEMEKLER=[["Adana Kebap","Adana"],["İskender","Bursa"],["Lahmacun","Güneydoğu"],["Mantı","Kayseri"],["Döner","Sokak lezzeti"],["Çiğ Köfte","Şanlıurfa"],["İçli Köfte","Güneydoğu"],["Karnıyarık","Ev yemeği"],["İmam Bayıldı","Zeytinyağlı"],["Hünkâr Beğendi","İstanbul"],["Kuru Fasulye","Ev yemeği"],["Mercimek Çorbası","Çorba"],["Yaprak Sarma","Zeytinyağlı"],["Menemen","Kahvaltı"],["Simit","Sokak lezzeti"],["Kokoreç","Sokak lezzeti"],["Midye Dolma","Sokak lezzeti"],["Balık Ekmek","İstanbul"],["Kumpir","İstanbul"],["Tantuni","Mersin"],["Cağ Kebabı","Erzurum"],["Testi Kebabı","Kapadokya"],["Etli Ekmek","Konya"],["Kuymak","Karadeniz"],["Hamsi Tava","Karadeniz"],["İnegöl Köfte","Bursa"],["Beyran Çorbası","Gaziantep"],["Büryan","Siirt"],["Perde Pilavı","Siirt"],["Boyoz","İzmir"]];
+const TATLILAR=[["Baklava","Gaziantep"],["Künefe","Hatay"],["Fırın Sütlaç","Sütlü"],["Kazandibi","Muhallebi"],["Tavuk Göğsü","Muhallebi"],["Aşure","Geleneksel"],["Güllaç","Ramazan"],["Lokum","Geleneksel"],["Katmer","Gaziantep"],["Şöbiyet","Gaziantep"],["Havuç Dilimi","Gaziantep"],["Maraş Dondurması","Kahramanmaraş"],["Kabak Tatlısı","Meyveli"],["Ayva Tatlısı","Meyveli"],["İncir Tatlısı","Meyveli"],["Revani","Şerbetli"],["Şekerpare","Şerbetli"],["Lokma","Şerbetli"],["Kemalpaşa","Bursa"],["Kestane Şekeri","Bursa"],["Pişmaniye","Kocaeli"],["Höşmerim","Balıkesir"],["Peynir Helvası","Edirne"],["Tahin Helvası","Helva"],["İrmik Helvası","Helva"],["Laz Böreği","Karadeniz"],["Keşkül","Sütlü"],["Trileçe","Sütlü"],["San Sebastian Cheesecake","Pastane"],["Profiterol","Pastane"]];
+const OYUNLAR=[["The Witcher 3","CD Projekt Red · 2015"],["Red Dead Redemption 2","Rockstar Games · 2018"],["GTA V","Rockstar Games · 2013"],["Elden Ring","FromSoftware · 2022"],["Baldur's Gate 3","Larian Studios · 2023"],["Minecraft","Mojang · 2011"],["Half-Life 2","Valve · 2004"],["Portal 2","Valve · 2011"],["God of War Ragnarök","Santa Monica Studio · 2022"],["Cyberpunk 2077","CD Projekt Red · 2020"],["Dark Souls","FromSoftware · 2011"],["Hades","Supergiant · 2020"],["Counter-Strike","Valve"],["League of Legends","Riot Games · 2009"],["Valorant","Riot Games · 2020"],["Dota 2","Valve · 2013"],["World of Warcraft","Blizzard · 2004"],["Warcraft III","Blizzard · 2002"],["StarCraft","Blizzard · 1998"],["Diablo II","Blizzard · 2000"],["Age of Empires II","Ensemble Studios · 1999"],["Knight Online","MGAME · 2002"],["Metin2","Ymir Entertainment · 2004"],["Mount & Blade: Warband","TaleWorlds · 2010"],["Football Manager 2024","Sports Interactive · 2023"],["Fortnite","Epic Games · 2017"],["PUBG","Krafton · 2017"],["Among Us","Innersloth · 2018"],["Uncharted 4","Naughty Dog · 2016"],["Left 4 Dead 2","Valve · 2009"]];
 const BUILTIN=[
  {id:'filmler',name:'Önemli filmler',verb:'İzledim',past:'izledin',unit:'film',hue:350,glyph:'init',items:FILMS.map(f=>mk(f[0],f[1],'',f[2]))},
  {id:'diziler',name:'Kült diziler',verb:'İzledim',past:'izledin',unit:'dizi',hue:262,glyph:'init',items:SERIES.map(f=>mk(f[0],f[1],'',f[2]))},
  {id:'iller',name:'Türkiye şehirleri',verb:'Gezdim',past:'gezdin',unit:'il',hue:212,glyph:'plate',items:ILLER.map(x=>mk(x[0],x[2],x[1],x[3]))},
  {id:'sehirler',name:'Dünya şehirleri',verb:'Gezdim',past:'gezdin',unit:'şehir',hue:24,glyph:'init',items:CITIES.map(c=>{const k=c[1].split(' · ');return mk(c[0],k[1]||k[0],k[1]?k[0]:'',c[2])})},
- {id:'kitaplar',name:'Kitaplar',verb:'Okudum',past:'okudun',unit:'kitap',hue:174,glyph:'init',items:BOOKS.map(b=>mk(b[0],b[1],'',b[2]))}
+ {id:'kitaplar',name:'Kitaplar',verb:'Okudum',past:'okudun',unit:'kitap',hue:174,glyph:'init',items:BOOKS.map(b=>mk(b[0],b[1],'',b[2]))},
+ {id:'yemekler',name:'Lezzetler',verb:'Tattım',past:'tattın',unit:'yemek',hue:14,glyph:'init',named:true,src:'yemek',items:YEMEKLER.map(x=>mk(x[0],x[1],'',''))},
+ {id:'tatlilar',name:'Tatlılar',verb:'Tattım',past:'tattın',unit:'tatlı',hue:330,glyph:'init',named:true,src:'tatli',items:TATLILAR.map(x=>mk(x[0],x[1],'',''))},
+ {id:'oyunlar',name:'Oyunlar',verb:'Oynadım',past:'oynadın',unit:'oyun',hue:225,glyph:'init',src:'oyun',items:OYUNLAR.map(x=>mk(x[0],x[1],'',''))}
 ];
 const VERBS=[['İzledim','izledin'],['Okudum','okudun'],['Gezdim','gezdin'],['Dinledim','dinledin'],['Oynadım','oynadın'],['Tattım','tattın'],['Denedim','denedin'],['Yaptım','yaptın'],['Topladım','topladın'],['Gittim','gittin']];
 const UNITS=['kart','kahve','mekan','yemek','tatlı','araba','film','dizi','kitap','şehir','ülke','oyun','şarkı','konser','müze','maç'];
@@ -309,8 +330,8 @@ const MEDALS=[[25,'Bronz','#b8743a'],[50,'Gümüş','#8a929e'],[75,'Altın','#d9
 
 // ---------- Depolama ----------
 const KEY='album-v1';
-let S={got:{},custom:[],hidden:[]};
-try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S={got:p.got||{},custom:p.custom||[],hidden:p.hidden||[]}}}catch(e){}
+let S={got:{},custom:[],hidden:[],want:{}};
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S={got:p.got||{},custom:p.custom||[],hidden:p.hidden||[],want:p.want||{}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='img'?undefined:v))}catch(e){toast('Kaydedilemedi: tarayıcı depolaması kapalı olabilir')}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
@@ -327,6 +348,17 @@ async function shrink(blob,max=720){let bmp;try{bmp=await createImageBitmap(blob
   let b=await new Promise(r=>c.toBlob(r,'image/webp',.82));if(!b||b.type!=='image/webp')b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return b}
 const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 
+// ---------- İkilem kapakları ----------
+const IK={url:'https://pudvhutasugdkwsklnlc.supabase.co/rest/v1/works',key:'sb_publishable_GFP_fz5EM1spzcPwJuTBHg_oaUTP0S4'};
+let COV={};try{COV=JSON.parse(localStorage.getItem('album-covers'))||{}}catch(e){}
+function applyCovers(){BUILTIN.forEach(a=>{if(a.src)a.items.forEach(i=>i.img=COV[a.src+'/'+i.t]||'')})}
+async function fetchCovers(){const need=BUILTIN.filter(a=>a.src);
+  const q=`${IK.url}?select=category,title,image_url&category=in.(${need.map(a=>a.src).join(',')})&image_url=not.is.null&limit=1000`;
+  const r=await fetch(q,{headers:{apikey:IK.key}});if(!r.ok)return false;const next={};
+  (await r.json()).forEach(w=>{if(/^https:/.test(w.image_url))next[w.category+'/'+w.title]=w.image_url.split('?utm_')[0]});
+  if(!Object.keys(next).length||JSON.stringify(next)===JSON.stringify(COV))return false;
+  COV=next;try{localStorage.setItem('album-covers',JSON.stringify(COV))}catch(e){}applyCovers();return true}
+
 // ---------- Yardımcılar ----------
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -341,7 +373,7 @@ const gotOf=a=>S.got[a.id]||(S.got[a.id]={});
 const count=a=>{const g=S.got[a.id]||{};return a.items.filter(i=>g[i.id]).length};
 const pct=a=>a.items.length?Math.floor(count(a)/a.items.length*100):0;
 const medalOf=p=>{let m=null;for(const x of MEDALS)if(p>=x[0])m=x;return m};
-const ACC={filmler:'#b8432f',diziler:'#5b48b5',iller:'#2a5ba8',sehirler:'#c0802f',kitaplar:'#2d7a6d'};
+const ACC={filmler:'#b8432f',diziler:'#5b48b5',iller:'#2a5ba8',sehirler:'#c0802f',kitaplar:'#2d7a6d',yemekler:'#a8481f',tatlilar:'#b23a6a',oyunlar:'#3d4a7a'};
 const acc=a=>ACC[a.id]||a.color||`hsl(${a.hue} 52% 44%)`;
 const covers=(a,n=3)=>{const g=S.got[a.id]||{};const w=a.items.filter(i=>i.img);const got=w.filter(i=>g[i.id]).sort((x,y)=>(g[y.id].ts||0)-(g[x.id].ts||0));const rest=w.filter(i=>!g[i.id]);return got.concat(rest).slice(0,n).map(i=>({i,got:!!g[i.id]}))};
 const thumb=(c,cls='')=>`<i class="${cls}${c.got?'':' g'}"><img src="${esc(c.i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></i>`;
@@ -401,22 +433,26 @@ function renderHome(){
     const fan=cv.length?cv.map(x=>thumb(x)).join(''):`<i class="txt">${esc(a.name.slice(0,1))}</i>`;
     return `<div class="swr" style="--d:${k*50}ms"><button class="swdel" data-del="${esc(a.id)}" tabindex="-1">${a.custom?trashSvg:hideSvg}<span>${a.custom?'Sil':'Gizle'}</span></button><button class="alb" style="--a:${acc(a)}" data-open="${esc(a.id)}"><span class="fan">${fan}</span><span class="ai"><h3>${esc(a.name)}</h3><span class="meta">${c} / ${a.items.length} ${esc(a.unit||'kart')}${m?` · <b class="md" style="color:${m[2]}">${m[1]}</b>`:''}</span><span class="bar"><i style="width:${p}%"></i></span></span><span class="pc">%${p}</span></button></div>`}).join('');
   const hn=hiddenAlbums().length;$('#hidBtn').hidden=!hn;$('#hidBtn').textContent=`Gizlenen albümler (${hn})`;
+  $('#bkBox').innerHTML=backupNotice();
   const rec=[];all.forEach(a=>{const g=S.got[a.id]||{};a.items.forEach(i=>{if(g[i.id])rec.push([g[i.id].ts||0,a,i])})});
   rec.sort((x,y)=>y[0]-x[0]);
   $('#recentBox').innerHTML=rec.length?`<div class="sec"><h2>Son yapıştırılanlar</h2></div><div class="recent">${rec.slice(0,12).map(([,a,i])=>stk(a,i,true,'data-open="'+esc(a.id)+'"')).join('')}</div>`:'';
 }
 
 const pic=i=>`<img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
+const named=a=>!!(a.custom||a.named||a.id==='iller'||a.id==='sehirler');
 const cap=i=>`<span class="cap"><span class="t">${esc(i.t)}</span>${i.s?`<span class="s">${esc(i.s.split(' · ')[0])}</span>`:''}</span>`;
 function stk(a,i,got,extra=''){
   const g=(S.got[a.id]||{})[i.id];
+  const w=!got&&!!(S.want[a.id]||{})[i.id],wc=w?' wanted':'';
+  const wb=got?'':`<span class="wb${w?' on':''}" data-want="${esc(i.id)}" role="button" aria-label="${w?'İstek listesinden çıkar':'İstek listesine ekle'}">${bmSvg}</span>`;
   if(i.img){const n=a.items.indexOf(i)+1;
-    if(got){const r=(hash(i.id)%5)-2;return `<button class="stk got pic" ${extra} data-id="${esc(i.id)}" style="background:${col(a,i.id)};--r:${r*.7}deg">${pic(i)}${a.glyph==='plate'?`<span class="pl">${esc(i.y)}</span>`:''}${g&&g.r?`<span class="star">${g.r}★</span>`:''}${cap(i)}</button>`}
-    return `<button class="stk miss pic" ${extra} data-id="${esc(i.id)}" aria-label="${esc(i.t)}, eksik">${pic(i)}<span class="no">${a.glyph==='plate'?esc(i.y):String(n).padStart(3,'0')}</span>${cap(i)}</button>`}
+    if(got){const r=(hash(i.id)%5)-2;return `<button class="stk got pic${named(a)?' named':''}" ${extra} data-id="${esc(i.id)}" style="background:${col(a,i.id)};--r:${r*.7}deg">${pic(i)}${a.glyph==='plate'?`<span class="pl">${esc(i.y)}</span>`:''}${g&&g.r?`<span class="star">${g.r}★</span>`:''}${cap(i)}</button>`}
+    return `<button class="stk miss pic${wc}" ${extra} data-id="${esc(i.id)}" aria-label="${esc(i.t)}, eksik">${wb}${pic(i)}<span class="no">${a.glyph==='plate'?esc(i.y):String(n).padStart(3,'0')}</span>${cap(i)}</button>`}
   if(got){const r=(hash(i.id)%5)-2;
     return `<button class="stk got" ${extra} data-id="${esc(i.id)}" style="background:${col(a,i.id)};--r:${r*.7}deg">${g&&g.r?`<span class="star">${g.r}★</span>`:''}<span class="g">${esc(glyph(a,i))}</span><span><span class="t">${esc(i.t)}</span>${i.s?`<span class="s">${esc(i.s)}</span>`:''}</span></button>`}
   const n=a.items.indexOf(i)+1;
-  return `<button class="stk miss" ${extra} data-id="${esc(i.id)}" aria-label="${esc(i.t)}, eksik"><span class="g">${String(n).padStart(3,'0')}</span><span><span class="t">${esc(i.t)}</span>${i.s?`<span class="s">${esc(i.s)}</span>`:''}</span></button>`;
+  return `<button class="stk miss${wc}" ${extra} data-id="${esc(i.id)}" aria-label="${esc(i.t)}, eksik">${wb}<span class="g">${String(n).padStart(3,'0')}</span><span><span class="t">${esc(i.t)}</span>${i.s?`<span class="s">${esc(i.s)}</span>`:''}</span></button>`;
 }
 
 // ---------- Albüm sayfası ----------
@@ -431,18 +467,19 @@ function renderAlbum(){
 let fresh=false;
 function renderGrid(){
   const a=cur,g=S.got[a.id]||{},q=$('#q').value.trim().toLocaleLowerCase('tr');
-  const list=a.items.filter(i=>(filt==='all'||(filt==='got')===!!g[i.id])&&(!q||(i.t+' '+(i.s||'')).toLocaleLowerCase('tr').includes(q)));
+  const list=a.items.filter(i=>(filt==='all'||(filt==='want'?!g[i.id]&&!!(S.want[a.id]||{})[i.id]:(filt==='got')===!!g[i.id]))&&(!q||(i.t+' '+(i.s||'')).toLocaleLowerCase('tr').includes(q)));
   const f=fresh;fresh=false;
-  $('#grid').innerHTML=list.length?list.map((i,k)=>{const h=stk(a,i,!!g[i.id]);return f&&k<15?h.replace('<button class="stk','<button style="animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:'+(k*35)+'ms" class="stk'):h}).join(''):`<p class="empty">${filt==='got'&&!q?'Henüz kart yok. Eksiklere dokunarak yapıştır.':filt==='miss'&&!q?'Eksik yok, albüm tamam!':'Sonuç bulunamadı.'}</p>`;
+  $('#grid').innerHTML=list.length?list.map((i,k)=>{const h=stk(a,i,!!g[i.id]);return f&&k<15?h.replace('<button class="stk','<button style="animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:'+(k*35)+'ms" class="stk'):h}).join(''):`<p class="empty">${filt==='got'&&!q?'Henüz kart yok. Eksiklere dokunarak yapıştır.':filt==='want'&&!q?'İstek listen boş. Eksik kartların köşesindeki işarete dokun.':filt==='miss'&&!q?'Eksik yok, albüm tamam!':'Sonuç bulunamadı.'}</p>`;
 }
 
 function collect(i){
   const a=cur,before=pct(a);
+  const wanted=(S.want[a.id]||{})[i.id];if(wanted)delete S.want[a.id][i.id];
   gotOf(a)[i.id]={d:ymd(),ts:Date.now()};save();
   const after=pct(a);renderAlbum();
   const el=[...document.querySelectorAll('#grid .stk')].find(e=>e.dataset.id===i.id);if(el)el.classList.add(i.img?'stick':'pop');
   const hit=MEDALS.filter(m=>before<m[0]&&after>=m[0]).pop();
-  const undo=()=>{delete gotOf(a)[i.id];save();close();if(cur===a)renderAlbum();else renderHome();toast(`${i.t} geri alındı`)};
+  const undo=()=>{delete gotOf(a)[i.id];if(wanted)(S.want[a.id]||(S.want[a.id]={}))[i.id]=wanted;save();close();if(cur===a)renderAlbum();else renderHome();toast(`${i.t} geri alındı`)};
   if(hit)party(a,hit,undo);else toast(`${i.t} yapıştırıldı`,{label:'Geri al',fn:undo});
 }
 
@@ -544,14 +581,48 @@ function backup(){
   <label for="pt">ya da kopyaladığın yedeği yapıştır</label><textarea id="pt" placeholder='{"got":...}'></textarea>
   <div class="acts"><button class="btn ghost" id="cl">Kapat</button><button class="btn" id="im">Yapıştırılanı yükle</button></div>`,s=>{
     const hid=s.querySelector('#hid');if(hid)hid.onclick=e=>{const b=e.target.closest('[data-show]');if(!b)return;S.hidden=S.hidden.filter(x=>x!==b.dataset.show);save();b.remove();route();toast('Albüm geri geldi')};
-    const data=async()=>{const ph={};try{const all=await PDB.all();for(const[k,v]of Object.entries(all))ph[k]=await toData(v)}catch(e){}return JSON.stringify({v:2,at:new Date().toISOString(),got:S.got,custom:JSON.parse(JSON.stringify(S.custom,(k,v)=>k==='img'?undefined:v)),photos:ph})};
-    s.querySelector('#dl').onclick=async()=>{try{const u=URL.createObjectURL(new Blob([await data()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='album-yedek-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Yedek indirildi')}catch(e){toast('İndirilemedi, kopyalamayı dene')}};
-    s.querySelector('#cp').onclick=async()=>{const d=await data();try{await navigator.clipboard.writeText(d);toast('Yedek panoya kopyalandı')}catch(e){s.querySelector('#pt').value=d;toast('Kopyalanamadı; metin aşağıda, elle kopyala')}};
-    const load=txt=>{try{const p=JSON.parse(txt);if(!p||typeof p.got!=='object')throw 0;for(const[k,v]of Object.entries(p.got))S.got[k]=Object.assign(S.got[k]||{},v);(p.custom||[]).forEach(c=>{if(!S.custom.some(x=>x.id===c.id))S.custom.push(c)});save();close();(async()=>{for(const[k,v]of Object.entries(p.photos||{})){try{const b=await (await fetch(v)).blob();await PDB.put(k,b);PH.set(k,URL.createObjectURL(b))}catch(e){}}attachPhotos();route();toast('Yedek yüklendi')})()}catch(e){toast('Bu dosya geçerli bir yedek değil')}};
+    const data=async()=>{const ph={};try{const all=await PDB.all();for(const[k,v]of Object.entries(all))ph[k]=await toData(v)}catch(e){}return JSON.stringify({v:2,at:new Date().toISOString(),got:S.got,custom:JSON.parse(JSON.stringify(S.custom,(k,v)=>k==='img'?undefined:v)),want:S.want,photos:ph})};
+    s.querySelector('#dl').onclick=async()=>{try{const u=URL.createObjectURL(new Blob([await data()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='album-yedek-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);bkSet({at:Date.now()});renderHome();toast('Yedek indirildi')}catch(e){toast('İndirilemedi, kopyalamayı dene')}};
+    s.querySelector('#cp').onclick=async()=>{const d=await data();try{await navigator.clipboard.writeText(d);bkSet({at:Date.now()});renderHome();toast('Yedek panoya kopyalandı')}catch(e){s.querySelector('#pt').value=d;toast('Kopyalanamadı; metin aşağıda, elle kopyala')}};
+    const load=txt=>{try{const p=JSON.parse(txt);if(!p||typeof p.got!=='object')throw 0;for(const[k,v]of Object.entries(p.got))S.got[k]=Object.assign(S.got[k]||{},v);for(const[k,v]of Object.entries(p.want||{}))S.want[k]=Object.assign(S.want[k]||{},v);(p.custom||[]).forEach(c=>{if(!S.custom.some(x=>x.id===c.id))S.custom.push(c)});save();close();(async()=>{for(const[k,v]of Object.entries(p.photos||{})){try{const b=await (await fetch(v)).blob();await PDB.put(k,b);PH.set(k,URL.createObjectURL(b))}catch(e){}}attachPhotos();route();toast('Yedek yüklendi')})()}catch(e){toast('Bu dosya geçerli bir yedek değil')}};
     s.querySelector('#fi').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(load)};
     s.querySelector('#im').onclick=()=>{const t=s.querySelector('#pt').value.trim();if(t)load(t);else toast('Önce yedek metnini yapıştır')};
     s.querySelector('#cl').onclick=close;
   });
+}
+
+// ---------- İstek listesi ----------
+const bmSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+function setWant(a,i,on){const w=S.want[a.id]||(S.want[a.id]={});if(on)w[i.id]=Date.now();else delete w[i.id];save()}
+
+// ---------- Rastgele öneri ----------
+function suggest(only,prev){
+  const pool=(only?[only]:albums()).flatMap(a=>a.items.filter(i=>!(S.got[a.id]||{})[i.id]).map(i=>({a,i})));
+  if(!pool.length)return toast('Eksik kart kalmadı');
+  const others=pool.filter(x=>x.i!==prev),list=others.length?others:pool;
+  const wanted=list.filter(x=>(S.want[x.a.id]||{})[x.i.id]);
+  const from=wanted.length&&Math.random()<.5?wanted:list;
+  const{a,i}=from[Math.floor(Math.random()*from.length)];
+  const w=()=>!!(S.want[a.id]||{})[i.id];
+  sheet(`${i.img?`<img class="rpic" src="${esc(i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<h2>${esc(i.t)}</h2><p class="sub">${esc([a.name,i.s].filter(Boolean).join(' · '))}</p>
+  <div class="acts"><button class="btn ghost" id="rw">${w()?'İstekten çıkar':'İstek listesine ekle'}</button><button class="btn ghost" id="rn">Başka öner</button></div>
+  <div class="acts"><button class="btn" id="rg">${esc(a.verb||'Topladım')}, yapıştır</button></div>`,s=>{
+    s.querySelector('#rw').onclick=e=>{setWant(a,i,!w());e.target.textContent=w()?'İstekten çıkar':'İstek listesine ekle';if(cur===a&&!$('#album').hidden)renderGrid()};
+    s.querySelector('#rn').onclick=()=>suggest(only,i);
+    s.querySelector('#rg').onclick=()=>{close();if(cur!==a||$('#album').hidden){location.hash='a-'+a.id;setTimeout(()=>collect(i),350)}else collect(i)};
+  });
+}
+
+// ---------- Yedek hatırlatması ----------
+const DAY=864e5;
+const bkGet=()=>{try{return JSON.parse(localStorage.getItem('album-bk'))||{}}catch(e){return{}}};
+const bkSet=o=>{try{localStorage.setItem('album-bk',JSON.stringify(Object.assign(bkGet(),o)))}catch(e){}};
+function backupNotice(){
+  const b=bkGet(),all=Object.values(S.got).flatMap(g=>Object.values(g));
+  const fresh=all.filter(g=>(g.ts||0)>(b.at||0)).length+S.custom.filter(a=>!b.at).length;
+  const due=b.at?Date.now()-b.at>14*DAY&&fresh>0:all.length>=5||S.custom.length>0;
+  if(!due||Date.now()<(b.snooze||0))return'';
+  return `<div class="bkn"><p>${b.at?`Son yedeğin ${Math.floor((Date.now()-b.at)/DAY)} gün önce.`:'Henüz yedek almadın.'} Kartların sadece bu telefonda duruyor.</p><button class="btn" id="bkGo">Yedek al</button><button class="btn ghost" id="bkNo">Sonra</button></div>`;
 }
 
 // ---------- Kişisel kart ----------
@@ -588,6 +659,7 @@ async function drawCard(cv,o){
     c.save();box(X,Y,w,h,22);c.fillStyle=acc(x.a);c.fill();c.clip();
     if(m){const z=Math.max(w/m.naturalWidth,h/m.naturalHeight);c.drawImage(m,X+(w-m.naturalWidth*z)/2,Y+(h-m.naturalHeight*z)/2,m.naturalWidth*z,m.naturalHeight*z)}
     else{c.fillStyle='#fff';font(700,28);let line='',ly=Y+56;for(const word of x.i.t.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w-36){c.fillText(line,X+18,ly);line=word;ly+=36}else line=t}c.fillText(fit(line,w-36),X+18,ly)}
+    if(m&&named(x.a)){const gr=c.createLinearGradient(0,Y+h-110,0,Y+h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=gr;c.fillRect(X,Y+h-110,w,110);c.fillStyle='#fff';font(700,26);c.fillText(fit(x.i.t,w-32),X+16,Y+h-22)}
     c.restore();box(X,Y,w,h,22);c.strokeStyle='#eef0f4';c.lineWidth=6;c.stroke()});
   font(500,30);c.fillStyle='#6b7080';c.textAlign='center';c.fillText('can-art99.github.io/album',540,1872);
   return total;
@@ -689,12 +761,18 @@ document.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){location.hash='a-'+o.dataset.open;return}
   if(e.target.closest('#back')){if(history.length>1&&location.hash)history.back();else location.hash='';return}
   if(e.target.closest('#delAlb')){newAlbum(cur);return}
+  if(e.target.closest('#rnd')){suggest(cur);return}
+  if(e.target.closest('#rndAll')){suggest();return}
+  if(e.target.closest('#bkGo')){backup();return}
+  if(e.target.closest('#bkNo')){bkSet({snooze:Date.now()+7*DAY});renderHome();return}
+  const wt=e.target.closest('#grid [data-want]');if(wt&&cur){const i=cur.items.find(x=>x.id===wt.dataset.want);if(i){const on=!(S.want[cur.id]||{})[i.id];setWant(cur,i,on);renderGrid();toast(on?`${i.t} istek listesinde`:`${i.t} listeden çıktı`)}return}
   const s=e.target.closest('#grid .stk');
   if(s&&cur){const i=cur.items.find(x=>x.id===s.dataset.id);if(!i)return;if((S.got[cur.id]||{})[i.id])detail(i);else collect(i)}
 });
 $('#filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#filt button').forEach(x=>x.classList.toggle('on',x===b));renderGrid()};
 $('#q').oninput=renderGrid;
 $('#newAlb').onclick=()=>newAlbum(null);
+applyCovers();fetchCovers().then(ch=>{if(ch&&!layer.firstChild){if($('#album').hidden)renderHome();else renderAlbum()}}).catch(()=>{});
 $('#setBtn').onclick=myCard;$('#hidBtn').onclick=hiddenSheet;
 route();
 PDB.all().then(o=>{const ks=Object.keys(o);if(!ks.length)return;ks.forEach(k=>PH.set(k,URL.createObjectURL(o[k])));attachPhotos();if(cur)renderAlbum();else renderHome()}).catch(()=>{});
