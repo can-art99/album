@@ -59,6 +59,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
 .topbtns .icon{width:42px;height:44px;background:none;border:0;box-shadow:none;color:var(--mut);transition:color .2s,transform .15s}
 .topbtns .icon svg{width:20px;height:20px}
 #lgBtn{font-weight:800;font-size:13px;letter-spacing:.02em}
+.top{align-items:center}
+.topbtns{display:grid;grid-template-columns:auto auto;gap:0;margin-right:-6px;--ln:linear-gradient(rgba(128,134,148,.3),rgba(128,134,148,.3));background:var(--ln) center/1px calc(100% - 12px) no-repeat,var(--ln) center/calc(100% - 12px) 1px no-repeat}
+.topbtns .icon{display:grid;place-items:center;width:38px;height:36px;border-radius:0}
+.topbtns .icon svg{width:18px;height:18px}
+.topbtns #lgBtn{font-size:12px}
 .orig{margin:-6px 0 14px}.orig[hidden]{display:none}.orig button{display:inline-flex;gap:6px;align-items:center}.orig small{opacity:.6;font-weight:600}
 .topbtns .icon:active{transform:scale(.88);color:var(--ink)}
 #stats{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
