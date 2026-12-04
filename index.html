@@ -188,9 +188,6 @@ html.locked,html.locked body{overflow:hidden}
 .stk.pic .cap{position:relative;display:block;padding:28px 7px 7px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff}
 .stk.pic .cap .t{font-size:12px;line-height:1.18;-webkit-line-clamp:3;overflow-wrap:anywhere}
 .stk.pic .cap .s{opacity:.8;font-size:10.5px;line-height:1.25;margin-top:2px;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.stk.got.pic .cap{opacity:0;transition:opacity .2s}
-.stk.got.pic:not(:has(img)) .cap,.stk.got.pic:hover .cap,.stk.got.pic:focus-visible .cap{opacity:1}
-.stk.got.pic.named .cap{opacity:1}
 .stk .wb{position:absolute;top:0;right:0;z-index:4;width:38px;height:38px;display:grid;place-items:center;color:var(--mut)}
 .stk .wb svg{width:19px;height:19px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .stk .wb.on{color:#ffc43d}.stk .wb.on svg{fill:currentColor}
@@ -484,14 +481,13 @@ function renderHome(){
 }
 
 const pic=i=>`<img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`;
-const named=a=>!!(a.custom||a.named||a.id==='iller'||a.id==='sehirler');
 const cap=i=>`<span class="cap"><span class="t">${esc(i.t)}</span>${i.s?`<span class="s">${esc(i.s.split(' · ')[0])}</span>`:''}</span>`;
 function stk(a,i,got,extra=''){
   const g=(S.got[a.id]||{})[i.id];
   const w=!got&&!!(S.want[a.id]||{})[i.id],wc=w?' wanted':'';
   const wb=got?'':`<span class="wb${w?' on':''}" data-want="${esc(i.id)}" role="button" aria-label="${w?'İstek listesinden çıkar':'İstek listesine ekle'}">${bmSvg}</span>`;
   if(i.img){const n=a.items.indexOf(i)+1;
-    if(got){const r=(hash(i.id)%5)-2;return `<button class="stk got pic${named(a)?' named':''}" ${extra} data-id="${esc(i.id)}" style="background:${col(a,i.id)};--r:${r*.7}deg">${pic(i)}${a.glyph==='plate'?`<span class="pl">${esc(i.y)}</span>`:''}${g&&g.r?`<span class="star">${g.r}★</span>`:''}${cap(i)}</button>`}
+    if(got){const r=(hash(i.id)%5)-2;return `<button class="stk got pic" ${extra} data-id="${esc(i.id)}" style="background:${col(a,i.id)};--r:${r*.7}deg">${pic(i)}${a.glyph==='plate'?`<span class="pl">${esc(i.y)}</span>`:''}${g&&g.r?`<span class="star">${g.r}★</span>`:''}${cap(i)}</button>`}
     return `<button class="stk miss pic${wc}" ${extra} data-id="${esc(i.id)}" aria-label="${esc(i.t)}, eksik">${wb}${pic(i)}<span class="no">${a.glyph==='plate'?esc(i.y):String(n).padStart(3,'0')}</span>${cap(i)}</button>`}
   if(got){const r=(hash(i.id)%5)-2;
     return `<button class="stk got" ${extra} data-id="${esc(i.id)}" style="background:${col(a,i.id)};--r:${r*.7}deg">${g&&g.r?`<span class="star">${g.r}★</span>`:''}<span class="g">${esc(glyph(a,i))}</span><span><span class="t">${esc(i.t)}</span>${i.s?`<span class="s">${esc(i.s)}</span>`:''}</span></button>`}
@@ -733,7 +729,7 @@ async function drawCard(cv,o){
     c.save();box(X,Y,w,h,22);c.fillStyle=acc(x.a);c.fill();c.clip();
     if(m){const z=Math.max(w/m.naturalWidth,h/m.naturalHeight);c.drawImage(m,X+(w-m.naturalWidth*z)/2,Y+(h-m.naturalHeight*z)/2,m.naturalWidth*z,m.naturalHeight*z)}
     else{c.fillStyle='#fff';font(700,28);let line='',ly=Y+56;for(const word of x.i.t.split(' ')){const t=line?line+' '+word:word;if(line&&c.measureText(t).width>w-36){c.fillText(line,X+18,ly);line=word;ly+=36}else line=t}c.fillText(fit(line,w-36),X+18,ly)}
-    if(m&&named(x.a)){const gr=c.createLinearGradient(0,Y+h-110,0,Y+h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=gr;c.fillRect(X,Y+h-110,w,110);c.fillStyle='#fff';font(700,26);c.fillText(fit(x.i.t,w-32),X+16,Y+h-22)}
+    if(m){const gr=c.createLinearGradient(0,Y+h-110,0,Y+h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=gr;c.fillRect(X,Y+h-110,w,110);c.fillStyle='#fff';font(700,26);c.fillText(fit(x.i.t,w-32),X+16,Y+h-22)}
     c.restore();box(X,Y,w,h,22);c.strokeStyle='#eef0f4';c.lineWidth=6;c.stroke()});
   font(500,30);c.fillStyle='#6b7080';c.textAlign='center';c.fillText('can-art99.github.io/album',540,1872);
   return total;
