@@ -77,7 +77,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 </section>
 
 <style>
-.ahead{color:#fff;padding:max(14px,env(safe-area-inset-top)) 0 20px;position:sticky;top:-150px;z-index:3}
+.ahead{color:#fff;padding:max(14px,env(safe-area-inset-top)) 0 20px}
 .ahead .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .ahead .icon{background:rgba(255,255,255,.16);border:0;color:#fff}
 .ahead h1{font-size:clamp(30px,8vw,44px);font-weight:800;margin:18px 0 6px}
@@ -91,14 +91,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .seg{display:flex;background:var(--slot);border-radius:12px;padding:3px}
 .seg button{min-height:38px;padding:0 12px;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:12px;padding:12px 0 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;padding:12px 0 60px}
 .stk{position:relative;aspect-ratio:3/4;border-radius:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:10px;overflow:hidden}
 .stk.got{color:#fff;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.14);transform:rotate(var(--r,0deg))}
 :root[data-theme=dark] .stk.got{border-color:#e9ebef}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stk.got{border-color:#e9ebef}}
 .stk.got::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,rgba(255,255,255,.28),transparent 40%);pointer-events:none}
 .stk .g{font-weight:800;font-size:30px;line-height:1;letter-spacing:-.02em}
-.stk .t{font-weight:700;font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.stk .t{font-weight:700;font-size:13px;line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .stk .s{font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stk.miss{background:var(--slot);border:2px dashed var(--line);color:var(--mut)}
 .stk.miss .g{font-size:20px;opacity:.6}
