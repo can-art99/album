@@ -31,6 +31,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .btn{min-height:44px;padding:10px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:transparent;color:#e0352b;border:1px solid currentColor}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::view-transition-old(root){animation:vtOut .18s ease-in both}
+::view-transition-new(root){animation:vtIn .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vtOut{to{opacity:0;transform:scale(.985)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(16px)}}
+.enter{animation:vtIn .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -44,17 +51,22 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .icon svg{width:22px;height:22px}
 .total{color:var(--mut);margin:0 0 18px}
 .total b{color:var(--ink)}
-.near{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;color:#fff;margin-bottom:22px;text-align:left;width:100%}
+.near{position:relative;border-radius:22px;color:#fff;margin-bottom:22px;background-image:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.08));box-shadow:0 14px 30px -16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+.nearmain{display:flex;gap:14px;align-items:center;width:100%;padding:18px 68px 18px 18px;text-align:left;color:inherit;font:inherit;min-height:96px}
 .near .n{font-size:40px;font-weight:800;line-height:1}
 .near small{opacity:.85;display:block}
-.near.start{align-items:flex-start}
-.near .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.near .pick button{min-height:38px;padding:0 13px;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:14px}
-.near .pick button:active{background:rgba(255,255,255,.32)}
 .near b{font-size:18px}
+.plus{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px -6px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .35s cubic-bezier(.3,1.5,.5,1),background .2s}
+.plus svg{width:22px;height:22px}
+.plus:active{transform:scale(.9)}
+.plus.on{transform:rotate(135deg);background:rgba(255,255,255,.3)}
+.near.start .plus{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 8px rgba(255,255,255,.12)}}
 .shelf{display:grid;gap:12px}
-.alb{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
-.spine{height:78px;border-radius:10px;position:relative;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;box-shadow:inset -6px 0 0 rgba(0,0,0,.18)}
+.alb{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%;box-shadow:0 10px 24px -18px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.alb:active{transform:scale(.98)}
+.shelf .alb{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+.spine{height:78px;border-radius:12px;position:relative;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;background-image:linear-gradient(160deg,rgba(255,255,255,.22),transparent 50%);box-shadow:inset -6px 0 0 rgba(0,0,0,.16),0 6px 14px -8px rgba(0,0,0,.4)}
 .alb h3{font-size:18px}
 .alb .meta{color:var(--mut);font-size:14px}
 .bar{height:8px;border-radius:9px;background:var(--slot);overflow:hidden;margin-top:8px}
@@ -165,6 +177,21 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .acts .btn{flex:1 1 140px}
 .hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+.wv{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:18px;background:rgba(12,13,18,.42);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);animation:fade .3s both;touch-action:none}
+.wv.out{animation:fadeo .3s both}@keyframes fadeo{to{opacity:0}}
+.wring{--c:#c33;position:relative;width:min(84vw,340px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 30%,rgba(255,255,255,.06) 31%,rgba(255,255,255,.1) 68%,rgba(255,255,255,.04) 69%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 30px 60px -30px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none;cursor:grab}
+.wglow{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.55;filter:blur(18px);transition:background .4s}
+.wi{position:absolute;left:50%;top:50%;width:64px;display:grid;justify-items:center;gap:5px;color:#fff;transform:translate(-50%,-50%)}
+.wi .wd{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--c);background-image:linear-gradient(160deg,rgba(255,255,255,.3),transparent 55%);box-shadow:0 8px 18px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
+.wi .wl{font-size:11px;font-weight:700;line-height:1.15;text-align:center;opacity:.7;transition:opacity .3s;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.wi.sel .wd{transform:scale(1.22);box-shadow:0 0 0 3px rgba(255,255,255,.85),0 12px 24px -8px rgba(0,0,0,.6)}
+.wi.sel .wl{opacity:1}
+.wcenter{position:absolute;inset:27%;border-radius:50%;display:grid;place-content:center;justify-items:center;text-align:center;gap:4px;color:#fff;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.1)}
+.wcenter b{font-size:17px;line-height:1.15;padding:0 8px}
+.wcenter small{font-size:12px;opacity:.75}
+.wgo{margin-top:6px;min-height:36px;padding:0 18px;border-radius:18px;background:#fff;color:#111;font-weight:800;font-size:14px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5);transition:transform .2s}
+.wgo:active{transform:scale(.94)}
+.whint{margin:0;color:rgba(255,255,255,.75);font-size:13px;font-weight:600;letter-spacing:.01em}
 .toast button{flex:none;white-space:nowrap;margin-left:14px;font-weight:800;color:var(--acc);min-height:32px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
 .toast{display:flex;align-items:center;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90vw;animation:up .25s}
 .party{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(10,12,16,.6);animation:fade .2s;padding:20px}
@@ -227,10 +254,10 @@ function renderHome(){
   $('#total').innerHTML=`<b>${got}</b> / ${tot} kart toplandı`;
   const cand=all.filter(a=>{const c=count(a);return c>0&&c<a.items.length}).sort((x,y)=>(x.items.length-count(x))-(y.items.length-count(y)))[0];
   if(cand){const left=cand.items.length-count(cand);
-    $('#nearBox').innerHTML=`<button class="near" data-open="${esc(cand.id)}" style="background:${col(cand,'near',42)}"><span class="n">${left}</span><span><small>Bitirmene az kaldı</small><b>${esc(cand.name)}</b><small>${left} ${esc(cand.unit||'kart')} daha</small></span></button>`;
-  }else $('#nearBox').innerHTML=`<div class="near start" style="background:${col(BUILTIN[0],'near',42)}"><span class="n">+</span><span><small>Hadi başla</small><b>İlk kartını yapıştır</b><small>Hangi albümden başlamak istersin?</small><span class="pick">${all.map(a=>`<button data-open="${esc(a.id)}">${esc(a.name)}</button>`).join('')}</span></span></div>`;
-  $('#shelf').innerHTML=all.map(a=>{const c=count(a),p=pct(a),m=medalOf(p);
-    return `<button class="alb" data-open="${esc(a.id)}"><span class="spine" style="background:${col(a,'spine',46)}">%${p}</span><span><h3>${esc(a.name)}</h3><span class="meta">${c} / ${a.items.length} ${esc(a.unit||'kart')}</span><span class="bar"><i style="width:${p}%;background:${col(a,'bar',50)}"></i></span></span>${m?`<span class="medal" style="background:${m[2]}" title="${m[1]} rozet">${m[0]===100?'★':m[0]}</span>`:'<span></span>'}</button>`}).join('');
+    $('#nearBox').innerHTML=`<div class="near" style="background-color:${col(cand,'near',42)}"><button class="nearmain" data-open="${esc(cand.id)}"><span class="n">${left}</span><span><small>Bitirmene az kaldı</small><b>${esc(cand.name)}</b><small>${left} ${esc(cand.unit||'kart')} daha</small></span></button><button class="plus" id="plusBtn" aria-label="Albüm seç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+  }else $('#nearBox').innerHTML=`<div class="near start" style="background-color:${col(BUILTIN[0],'near',42)}"><div class="nearmain"><span><small>Hadi başla</small><b>İlk kartını yapıştır</b><small>Sağ üstteki + ile albümünü seç</small></span></div><button class="plus" id="plusBtn" aria-label="Albüm seç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+  $('#shelf').innerHTML=all.map((a,k)=>{const c=count(a),p=pct(a),m=medalOf(p);
+    return `<button class="alb" style="--d:${k*50}ms" data-open="${esc(a.id)}"><span class="spine" style="background:${col(a,'spine',46)}">%${p}</span><span><h3>${esc(a.name)}</h3><span class="meta">${c} / ${a.items.length} ${esc(a.unit||'kart')}</span><span class="bar"><i style="width:${p}%;background:${col(a,'bar',50)}"></i></span></span>${m?`<span class="medal" style="background:${m[2]}" title="${m[1]} rozet">${m[0]===100?'★':m[0]}</span>`:'<span></span>'}</button>`}).join('');
   const rec=[];all.forEach(a=>{const g=S.got[a.id]||{};a.items.forEach(i=>{if(g[i.id])rec.push([g[i.id].ts||0,a,i])})});
   rec.sort((x,y)=>y[0]-x[0]);
   $('#recentBox').innerHTML=rec.length?`<div class="sec"><h2>Son yapıştırılanlar</h2></div><div class="recent">${rec.slice(0,12).map(([,a,i])=>stk(a,i,true,'data-open="'+esc(a.id)+'"')).join('')}</div>`:'';
@@ -257,10 +284,12 @@ function renderAlbum(){
   $('#ahead').innerHTML=`<div class="wrap"><div class="row"><button class="icon" id="back" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>${a.custom?`<button class="icon" id="delAlb" aria-label="Albümü düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>`:''}</div><h1>${esc(a.name)}</h1><p>${c} / ${a.items.length} ${esc(a.unit||'kart')} · %${p}</p><div class="bar"><i style="width:${p}%"></i></div><div class="medals">${MEDALS.map(m=>`<span class="${p>=m[0]?'on':''}">${m[1]} · %${m[0]}</span>`).join('')}</div></div>`;
   renderGrid();
 }
+let fresh=false;
 function renderGrid(){
   const a=cur,g=S.got[a.id]||{},q=$('#q').value.trim().toLocaleLowerCase('tr');
   const list=a.items.filter(i=>(filt==='all'||(filt==='got')===!!g[i.id])&&(!q||(i.t+' '+(i.s||'')).toLocaleLowerCase('tr').includes(q)));
-  $('#grid').innerHTML=list.length?list.map(i=>stk(a,i,!!g[i.id])).join(''):`<p class="empty">${filt==='got'&&!q?'Henüz kart yok. Eksiklere dokunarak yapıştır.':filt==='miss'&&!q?'Eksik yok, albüm tamam!':'Sonuç bulunamadı.'}</p>`;
+  const f=fresh;fresh=false;
+  $('#grid').innerHTML=list.length?list.map((i,k)=>{const h=stk(a,i,!!g[i.id]);return f&&k<15?h.replace('<button class="stk','<button style="animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:'+(k*35)+'ms" class="stk'):h}).join(''):`<p class="empty">${filt==='got'&&!q?'Henüz kart yok. Eksiklere dokunarak yapıştır.':filt==='miss'&&!q?'Eksik yok, albüm tamam!':'Sonuç bulunamadı.'}</p>`;
 }
 
 function collect(i){
@@ -338,17 +367,68 @@ function backup(){
   });
 }
 
+// ---------- Çark ----------
+let W=null;
+function openWheel(btn){
+  if(W)return closeWheel();
+  const all=albums(),n=all.length,step=360/n;
+  let rot=0,sel=0,drag=null;
+  const wv=document.createElement('div');wv.className='wv';
+  wv.innerHTML=`<div class="wring" role="listbox" aria-label="Albüm seç"><div class="wglow"></div>${all.map((a,k)=>`<button class="wi" role="option" data-k="${k}" style="--c:${col(a,'spine',46)}"><span class="wd">%${pct(a)}</span><span class="wl">${esc(a.name)}</span></button>`).join('')}<div class="wcenter"><small id="wm"></small><b id="wn"></b><button class="wgo" id="wgo">Aç</button></div></div><p class="whint">Çevir ya da dokun</p>`;
+  document.body.appendChild(wv);btn.classList.add('on');
+  const ring=wv.querySelector('.wring'),items=[...wv.querySelectorAll('.wi')];
+  const R=()=>ring.clientWidth/2-38;
+  const mod=(x,m)=>((x%m)+m)%m;
+  const place=(anim)=>{const r=R();items.forEach((el,k)=>{const ang=(-90+k*step+rot)*Math.PI/180;el.style.transition=anim?'transform .45s cubic-bezier(.25,1.3,.4,1)':'none';el.style.transform=`translate(-50%,-50%) translate(${Math.cos(ang)*r}px,${Math.sin(ang)*r}px)`;el.classList.toggle('sel',k===sel)})};
+  const pick=()=>{const k=mod(Math.round(-rot/step),n);if(k!==sel){sel=k;try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}const a=all[sel];
+    ring.style.setProperty('--c',col(a,'spine',46));$('#wn').textContent=a.name;$('#wm').textContent=`${count(a)} / ${a.items.length} ${a.unit||'kart'}`;items.forEach((el,k)=>el.classList.toggle('sel',k===sel))};
+  const snap=()=>{rot=Math.round(rot/step)*step;pick();place(true)};
+  const go=()=>{const a=all[sel];closeWheel(false,()=>{location.hash='a-'+a.id})};
+  const ang=e=>{const b=ring.getBoundingClientRect();return Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2))*180/Math.PI};
+  ring.addEventListener('pointerdown',e=>{if(e.target.closest('#wgo'))return;drag={a0:ang(e),r0:rot,x:e.clientX,y:e.clientY,moved:false,t:e.target};ring.setPointerCapture(e.pointerId)});
+  ring.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(!drag.moved)return;let d=ang(e)-drag.a0;if(d>180)d-=360;if(d<-180)d+=360;rot=drag.r0+d;pick();place(false)});
+  const end=()=>{if(!drag)return;const d=drag;drag=null;if(d.moved){snap();return}const it=d.t.closest&&d.t.closest('.wi');if(it){const k=+it.dataset.k;if(k===sel){go();return}let target=-k*step;target+=Math.round((rot-target)/360)*360;rot=target;snap()}};
+  ring.addEventListener('pointerup',end);ring.addEventListener('pointercancel',end);
+  ring.addEventListener('wheel',e=>{e.preventDefault();rot+=(e.deltaY>0?-1:1)*step;snap()},{passive:false});
+  wv.addEventListener('click',e=>{if(e.target===wv||e.target.classList.contains('whint'))closeWheel()});
+  wv.querySelector('#wgo').onclick=go;
+  W={wv,btn,ring,items,key:e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){rot-=step;snap()}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){rot+=step;snap()}else if(e.key==='Enter'){go()}else if(e.key==='Escape')closeWheel()}};
+  document.addEventListener('keydown',W.key);
+  pick();place(false);
+  if(!calm.matches){const b=btn.getBoundingClientRect(),c=ring.getBoundingClientRect();const dx=b.left+b.width/2-(c.left+c.width/2),dy=b.top+b.height/2-(c.top+c.height/2);
+    ring.animate([{transform:`translate(${dx}px,${dy}px) scale(.08)`,opacity:0},{transform:'none',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.9,.25,1.08)'});
+    items.forEach((el,k)=>el.animate([{opacity:0,scale:.3},{opacity:1,scale:1}],{duration:380,delay:160+k*45,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'}));
+    W.from={dx,dy}}
+  wv.querySelector('#wgo').focus({preventScroll:true});
+}
+function closeWheel(now,then){
+  if(!W){then&&then();return}
+  const w=W;W=null;document.removeEventListener('keydown',w.key);w.btn.classList.remove('on');
+  if(now||calm.matches||!w.from){w.wv.remove();then&&then();return}
+  w.wv.classList.add('out');
+  w.ring.animate([{transform:'none',opacity:1},{transform:then?'scale(1.08)':`translate(${w.from.dx}px,${w.from.dy}px) scale(.08)`,opacity:0}],{duration:then?260:320,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'}).onfinish=()=>{w.wv.remove();then&&then()};
+}
+
 // ---------- Yönlendirme ----------
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let booted=false;
 function route(){
-  close();const h=location.hash.slice(1);
+  const run=()=>routeNow();
+  if(booted&&document.startViewTransition&&!calm.matches){document.startViewTransition(run)}
+  else{run();if(booted&&!calm.matches){const v=$('#home').hidden?$('#album'):$('#home');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter')}}
+  booted=true;
+}
+function routeNow(){
+  close();closeWheel(true);const h=location.hash.slice(1);
   if(h.startsWith('a-')&&findAlb(h.slice(2))){
     const a=findAlb(h.slice(2));if(cur!==a){cur=a;filt='all';$('#q').value='';document.querySelectorAll('#filt button').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'))}
-    $('#home').hidden=true;$('#album').hidden=false;renderAlbum();window.scrollTo(0,0);
+    $('#home').hidden=true;$('#album').hidden=false;fresh=true;renderAlbum();window.scrollTo(0,0);
   }else{cur=null;$('#album').hidden=true;$('#home').hidden=false;renderHome()}
 }
 window.addEventListener('hashchange',route);
 
 document.addEventListener('click',e=>{
+  const pb=e.target.closest('#plusBtn');if(pb){openWheel(pb);return}
   const o=e.target.closest('[data-open]');if(o){location.hash='a-'+o.dataset.open;return}
   if(e.target.closest('#back')){if(history.length>1&&location.hash)history.back();else location.hash='';return}
   if(e.target.closest('#delAlb')){newAlbum(cur);return}
