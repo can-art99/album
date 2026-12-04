@@ -1,5 +1,5 @@
-const C='album-v4',IMG='album-img-v1';
-const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const C='album-v5',IMG='album-img-v1';
+const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png?v=2','./icon-512.png?v=2','./apple-touch-icon.png?v=2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==IMG).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 const put=(name,r,res)=>{const cp=res.clone();caches.open(name).then(c=>c.put(r,cp));return res};
