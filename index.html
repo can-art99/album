@@ -47,6 +47,10 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .near{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;color:#fff;margin-bottom:22px;text-align:left;width:100%}
 .near .n{font-size:40px;font-weight:800;line-height:1}
 .near small{opacity:.85;display:block}
+.near.start{align-items:flex-start}
+.near .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.near .pick button{min-height:38px;padding:0 13px;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:14px}
+.near .pick button:active{background:rgba(255,255,255,.32)}
 .near b{font-size:18px}
 .shelf{display:grid;gap:12px}
 .alb{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
@@ -224,7 +228,7 @@ function renderHome(){
   const cand=all.filter(a=>{const c=count(a);return c>0&&c<a.items.length}).sort((x,y)=>(x.items.length-count(x))-(y.items.length-count(y)))[0];
   if(cand){const left=cand.items.length-count(cand);
     $('#nearBox').innerHTML=`<button class="near" data-open="${esc(cand.id)}" style="background:${col(cand,'near',42)}"><span class="n">${left}</span><span><small>Bitirmene az kaldı</small><b>${esc(cand.name)}</b><small>${left} ${esc(cand.unit||'kart')} daha</small></span></button>`;
-  }else $('#nearBox').innerHTML=`<button class="near" data-open="filmler" style="background:${col(BUILTIN[0],'near',42)}"><span class="n">+</span><span><small>Hadi başla</small><b>İlk kartını yapıştır</b><small>Bir albüm aç, izlediğin, okuduğun ya da gezdiğin şeye dokun</small></span></button>`;
+  }else $('#nearBox').innerHTML=`<div class="near start" style="background:${col(BUILTIN[0],'near',42)}"><span class="n">+</span><span><small>Hadi başla</small><b>İlk kartını yapıştır</b><small>Hangi albümden başlamak istersin?</small><span class="pick">${all.map(a=>`<button data-open="${esc(a.id)}">${esc(a.name)}</button>`).join('')}</span></span></div>`;
   $('#shelf').innerHTML=all.map(a=>{const c=count(a),p=pct(a),m=medalOf(p);
     return `<button class="alb" data-open="${esc(a.id)}"><span class="spine" style="background:${col(a,'spine',46)}">%${p}</span><span><h3>${esc(a.name)}</h3><span class="meta">${c} / ${a.items.length} ${esc(a.unit||'kart')}</span><span class="bar"><i style="width:${p}%;background:${col(a,'bar',50)}"></i></span></span>${m?`<span class="medal" style="background:${m[2]}" title="${m[1]} rozet">${m[0]===100?'★':m[0]}</span>`:'<span></span>'}</button>`}).join('');
   const rec=[];all.forEach(a=>{const g=S.got[a.id]||{};a.items.forEach(i=>{if(g[i.id])rec.push([g[i.id].ts||0,a,i])})});
