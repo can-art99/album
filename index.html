@@ -135,6 +135,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
 .stk.got{color:#fff;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.14);transform:rotate(var(--r,0deg))}
 :root[data-theme=dark] .stk.got{border-color:#e9ebef}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stk.got{border-color:#e9ebef}}
+.stk.got:not(.pic) .g{position:absolute;right:-4px;bottom:-18px;font-size:92px;opacity:.16;letter-spacing:-.04em}
+.stk.got:not(.pic){justify-content:flex-end}
+.stk.got:not(.pic) .t{font-size:14px}
 .stk.got::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,rgba(255,255,255,.28),transparent 40%);pointer-events:none}
 .stk .g{font-weight:800;font-size:30px;line-height:1;letter-spacing:-.02em}
 .stk .t{font-weight:700;font-size:13px;line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -220,6 +223,38 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
 .wgo svg{width:15px;height:15px}
 .wgo:active{transform:scale(.94)}
 .whint{margin:0;color:rgba(255,255,255,.75);font-size:13px;font-weight:600;letter-spacing:.01em}
+.sheet.tall{max-height:94vh;padding-top:0}
+.ed{--a:#888}
+.edh{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0 -2px;padding:14px 0 10px;background:var(--card)}
+.edh h2{text-align:center;font-size:17px;font-weight:700;margin:0}
+.ix{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--slot)}.ix svg{width:18px;height:18px}span.ix{background:none}
+.edprev{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;padding:12px 14px 12px 8px;margin:6px 0 4px;border-radius:20px;background:color-mix(in srgb,var(--a) 14%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 30%,transparent);transition:background .4s}
+.edprev .fan i{background:var(--a)}
+.edprev b{display:block;font-size:18px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.edprev small{color:var(--mut);font-size:13px}
+.sheet input.big{font-size:18px;font-weight:600;padding:14px}
+.sheet input[type=text]:focus,.sheet textarea:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 25%,transparent)}
+.sw{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
+.sw button{flex:none;width:36px;height:36px;border-radius:50%;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.sw button.on{transform:scale(1.12);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c)}
+.vb{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;margin:0 -2px}
+.vb button{flex:none;min-height:40px;padding:0 15px;border-radius:20px;background:var(--slot);font-weight:600;font-size:14px;color:var(--mut);transition:background .2s,color .2s}
+.vb button.on{background:var(--a);color:#fff}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-top:16px}.rh label{margin:0}.rh label span{color:var(--mut);font-weight:600}
+.lnk{color:var(--a);font-weight:700;font-size:14px;min-height:36px;filter:brightness(1.3)}
+.bulk{margin-top:8px;display:grid;gap:8px}.bulk[hidden]{display:none}
+#rows{display:grid;gap:8px;margin-top:8px}
+.er{display:grid;grid-template-columns:52px 1fr 36px;gap:10px;align-items:center;padding:8px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);animation:rise .3s cubic-bezier(.2,.8,.2,1) both}
+.ph{width:52px;height:68px;border-radius:10px;display:grid;place-items:center;color:var(--mut);background:var(--slot);border:1.5px dashed color-mix(in srgb,var(--mut) 40%,transparent);overflow:hidden}
+.ph svg{width:22px;height:22px}.ph.has{border:0;padding:0}.ph img{width:100%;height:100%;object-fit:cover}
+.ein{display:grid;gap:0}
+.sheet .ein input[type=text]{border:0;background:transparent;border-radius:8px;padding:6px 6px;font-size:16px;font-weight:600;box-shadow:none}
+.sheet .ein input[data-f=s]{font-size:14px;font-weight:400;color:var(--mut);padding-top:0}
+.rm{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--mut)}.rm svg{width:16px;height:16px}
+.addr{width:100%;min-height:48px;margin-top:8px;border-radius:14px;border:1.5px dashed var(--line);color:var(--mut);font-weight:700}
+.edf{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom));display:flex;gap:10px;margin:14px -2px 0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--card) 30%)}
+.edf .btn{flex:1;min-height:50px;border-radius:14px}.edf .btn.danger{flex:0 0 auto;padding:0 18px}
+.ed .btn:not(.danger):not(.ghost){background:var(--a);color:#fff}
 .toast button{flex:none;white-space:nowrap;margin-left:14px;font-weight:800;color:var(--acc);min-height:32px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
 .toast{display:flex;align-items:center;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90vw;animation:up .25s}
 .party{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(10,12,16,.6);animation:fade .2s;padding:20px}
@@ -248,7 +283,8 @@ const BUILTIN=[
  {id:'sehirler',name:'Dünya şehirleri',verb:'Gezdim',past:'gezdin',unit:'şehir',hue:24,glyph:'init',items:CITIES.map(c=>{const k=c[1].split(' · ');return mk(c[0],k[1]||k[0],k[1]?k[0]:'',c[2])})},
  {id:'kitaplar',name:'Kitaplar',verb:'Okudum',past:'okudun',unit:'kitap',hue:174,glyph:'init',items:BOOKS.map(b=>mk(b[0],b[1],'',b[2]))}
 ];
-const VERBS=[['İzledim','izledin'],['Okudum','okudun'],['Gezdim','gezdin'],['Denedim','denedin'],['Yaptım','yaptın'],['Topladım','topladın']];
+const VERBS=[['İzledim','izledin'],['Okudum','okudun'],['Gezdim','gezdin'],['Dinledim','dinledin'],['Oynadım','oynadın'],['Tattım','tattın'],['Denedim','denedin'],['Yaptım','yaptın'],['Topladım','topladın'],['Gittim','gittin']];
+const SW=['#b8432f','#c0802f','#9c8a2c','#3f7f4f','#2d7a6d','#2a6f9e','#2a5ba8','#5b48b5','#8a3f8f','#b23a6a','#565b67'];
 const HUES=[350,24,45,174,212,262,300];
 const MEDALS=[[25,'Bronz','#b8743a'],[50,'Gümüş','#8a929e'],[75,'Altın','#d9a400'],[100,'Tamam','#ff4d3d']];
 
@@ -256,8 +292,21 @@ const MEDALS=[[25,'Bronz','#b8743a'],[50,'Gümüş','#8a929e'],[75,'Altın','#d9
 const KEY='album-v1';
 let S={got:{},custom:[]};
 try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S={got:p.got||{},custom:p.custom||[]}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: tarayıcı depolaması kapalı olabilir')}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='img'?undefined:v))}catch(e){toast('Kaydedilemedi: tarayıcı depolaması kapalı olabilir')}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+// ---------- Fotoğraf deposu ----------
+const PDB=(()=>{let o;const open=()=>o||(o=new Promise((res,rej)=>{const r=indexedDB.open('album-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const run=(m,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('p',m);f(t.objectStore('p'));t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}));
+  return{put:(k,v)=>run('readwrite',st=>st.put(v,k)),del:k=>run('readwrite',st=>st.delete(k)),
+    all:()=>open().then(db=>new Promise((res,rej)=>{const out={};const c=db.transaction('p').objectStore('p').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out[x.key]=x.value;x.continue()}else res(out)};c.onerror=()=>rej(c.error)}))}})();
+const PH=new Map();
+const phKey=(a,i)=>a.id+'/'+i.id;
+function attachPhotos(){S.custom.forEach(a=>a.items.forEach(i=>{const u=PH.get(phKey(a,i));if(u)i.img=u;else delete i.img}))}
+async function shrink(blob,max=720){let bmp;try{bmp=await createImageBitmap(blob,{imageOrientation:'from-image'})}catch(e){bmp=await createImageBitmap(blob)}
+  const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  let b=await new Promise(r=>c.toBlob(r,'image/webp',.82));if(!b||b.type!=='image/webp')b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return b}
+const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 
 // ---------- Yardımcılar ----------
 const $=s=>document.querySelector(s);
@@ -272,10 +321,10 @@ const count=a=>{const g=S.got[a.id]||{};return a.items.filter(i=>g[i.id]).length
 const pct=a=>a.items.length?Math.floor(count(a)/a.items.length*100):0;
 const medalOf=p=>{let m=null;for(const x of MEDALS)if(p>=x[0])m=x;return m};
 const ACC={filmler:'#b8432f',diziler:'#5b48b5',iller:'#2a5ba8',sehirler:'#c0802f',kitaplar:'#2d7a6d'};
-const acc=a=>ACC[a.id]||`hsl(${a.hue} 52% 44%)`;
+const acc=a=>ACC[a.id]||a.color||`hsl(${a.hue} 52% 44%)`;
 const covers=(a,n=3)=>{const g=S.got[a.id]||{};const w=a.items.filter(i=>i.img);const got=w.filter(i=>g[i.id]).sort((x,y)=>(g[y.id].ts||0)-(g[x.id].ts||0));const rest=w.filter(i=>!g[i.id]);return got.concat(rest).slice(0,n).map(i=>({i,got:!!g[i.id]}))};
 const thumb=(c,cls='')=>`<i class="${cls}${c.got?'':' g'}"><img src="${esc(c.i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></i>`;
-const col=(a,key,l=48)=>{const h=a.hue+(hash(key)%28)-14;return `hsl(${h} 62% ${l+(hash(key+'l')%10)-5}%)`};
+const col=(a,key,l=48)=>{if(a.color)return a.color;const h=a.hue+(hash(key)%28)-14;return `hsl(${h} 62% ${l+(hash(key+'l')%10)-5}%)`};
 const glyph=(a,i)=>a.glyph==='plate'?i.y:a.glyph==='year'&&i.y?i.y:i.t.split(/\s+/).filter(w=>/[\p{L}\d]/u.test(w)).slice(0,2).map(w=>w.match(/[\p{L}\d]/u)[0]).join('').toLocaleUpperCase('tr');
 let tt;
 function toast(m,act){clearTimeout(tt);const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast';const t=document.createElement('span');t.textContent=m;d.appendChild(t);if(act){const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{clearTimeout(tt);d.remove();act.fn()};d.appendChild(b)}document.body.appendChild(d);tt=setTimeout(()=>d.remove(),act?5000:2600)}
@@ -363,25 +412,61 @@ function detail(i){
 }
 
 function newAlbum(edit){
-  let verb=edit?VERBS.findIndex(v=>v[0]===edit.verb):0;if(verb<0)verb=0;let hue=edit?edit.hue:HUES[hash(String(Date.now()))%HUES.length];
-  sheet(`<h2>${edit?'Albümü düzenle':'Yeni albüm'}</h2><p class="sub">Kendi setini kur, eksikleri tek tek tamamla.</p>
-  <label for="an">Albüm adı</label><input type="text" id="an" maxlength="40" placeholder="Örn. Kadıköy'ün kahvecileri" value="${esc(edit?edit.name:'')}">
-  <label>Kart toplayınca</label><div class="chips" id="vb">${VERBS.map((v,k)=>`<button data-k="${k}" class="${k===verb?'on':''}">${v[0]}</button>`).join('')}</div>
-  <label>Renk</label><div class="chips dots" id="hu">${HUES.map(h=>`<button data-h="${h}" class="${h===hue?'on':''}" style="background:hsl(${h} 62% 48%)" aria-label="Renk"></button>`).join('')}</div>
-  <label for="ai">Kartlar</label><textarea id="ai" placeholder="Her satıra bir tane&#10;İstersen tire ile alt bilgi ekle:&#10;Moda Kahve - Moda&#10;Kronotrop - Caferağa">${esc(edit?edit.items.map(i=>i.t+(i.s?' - '+i.s:'')).join('\n'):'')}</textarea>
-  <p class="hint">Sonradan satır ekleyip çıkarabilirsin; topladığın kartlar korunur.</p>
-  <div class="acts">${edit?'<button class="btn danger" id="del">Albümü sil</button>':''}<button class="btn" id="ok">${edit?'Kaydet':'Oluştur'}</button></div>`,s=>{
-    s.querySelector('#vb').onclick=e=>{const b=e.target.closest('button');if(!b)return;verb=+b.dataset.k;s.querySelectorAll('#vb button').forEach(x=>x.classList.toggle('on',x===b))};
-    s.querySelector('#hu').onclick=e=>{const b=e.target.closest('button');if(!b)return;hue=+b.dataset.h;s.querySelectorAll('#hu button').forEach(x=>x.classList.toggle('on',x===b))};
-    s.querySelector('#ok').onclick=()=>{
-      const name=s.querySelector('#an').value.trim();
-      const seen=new Set();const items=s.querySelector('#ai').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf(' - ');const t=(k>0?l.slice(0,k):l).trim(),sub=k>0?l.slice(k+3).trim():'';return mk(t,sub)}).filter(i=>i.id&&!seen.has(i.id)&&seen.add(i.id));
-      if(!name)return toast('Albüme bir ad ver');if(!items.length)return toast('En az bir kart ekle');
-      const data={name,verb:VERBS[verb][0],past:VERBS[verb][1],unit:'kart',hue,glyph:'init',items,custom:true};
-      if(edit){Object.assign(edit,data);save();close();renderAlbum();toast('Albüm güncellendi')}
-      else{const id='c'+Date.now().toString(36);S.custom.push({id,...data});save();close();location.hash='a-'+id}
-    };
-    let armed=false;const d=s.querySelector('#del');if(d)d.onclick=e=>{if(!armed){armed=true;e.target.textContent='Emin misin? Sil';return}S.custom=S.custom.filter(x=>x!==edit);delete S.got[edit.id];save();close();location.hash='';toast('Albüm silindi')};
+  let verb=edit?Math.max(0,VERBS.findIndex(v=>v[0]===edit.verb)):0;
+  let color=edit?(edit.color||acc(edit)):SW[hash(String(Date.now()))%SW.length];
+  const aid=edit?edit.id:'c'+Date.now().toString(36);
+  let rows=edit?edit.items.map(i=>({id:i.id,t:i.t,s:i.s||'',url:i.img||'',had:!!i.img})):[{t:'',s:''},{t:'',s:''},{t:'',s:''}];
+  const removed=[];
+  const camSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  const xSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  sheet(`<div class="ed" style="--a:${color}">
+  <div class="edh"><button class="ix" id="ex" aria-label="Kapat">${xSvg}</button><h2>${edit?'Albümü düzenle':'Yeni albüm'}</h2><span class="ix"></span></div>
+  <div class="edprev"><span class="fan" id="pf"></span><span><b id="pn">Albüm adı</b><small id="pc"></small></span></div>
+  <label for="an">Albüm adı</label><input type="text" id="an" class="big" maxlength="40" placeholder="Örn. Kadıköy'ün kahvecileri" value="${esc(edit?edit.name:'')}" autocomplete="off">
+  <label>Renk</label><div class="sw" id="sw">${SW.map(c=>`<button data-c="${c}" style="--c:${c}" class="${c===color?'on':''}" aria-label="Renk"></button>`).join('')}</div>
+  <label>Kart toplayınca</label><div class="vb" id="vb">${VERBS.map((v,k)=>`<button data-k="${k}" class="${k===verb?'on':''}">${v[0]}</button>`).join('')}</div>
+  <div class="rh"><label>Kartlar <span id="rc"></span></label><button class="lnk" id="bulkT">Toplu ekle</button></div>
+  <div class="bulk" id="bulk" hidden><textarea id="bt" placeholder="Her satıra bir kart&#10;Tire ile alt bilgi: Moda Kahve - Moda"></textarea><button class="btn ghost" id="bAdd">Listeye ekle</button></div>
+  <div id="rows"></div>
+  <button class="addr" id="addr">+ Kart ekle</button>
+  <p class="hint">Fotoğraflar sadece bu telefonda saklanır, yedeğe de eklenir.</p>
+  <div class="edf">${edit?'<button class="btn danger" id="del">Sil</button>':''}<button class="btn" id="ok">${edit?'Kaydet':'Oluştur'}</button></div>
+  <input type="file" id="fi" accept="image/*" hidden></div>`,sh=>{
+    sh.classList.add('tall');
+    const q=x=>sh.querySelector(x),ed=q('.ed');let photoRow=-1;
+    const prev=()=>{const nm=q('#an').value.trim();q('#pn').textContent=nm||'Albüm adı';const live=rows.filter(r=>r.t.trim());q('#pc').textContent=`${live.length} kart · ${VERBS[verb][0]}`;q('#rc').textContent=live.length?`(${live.length})`:'';
+      q('#pf').innerHTML=(live.length?live:[{t:nm||'A'}]).slice(0,3).map(r=>r.url?`<i><img src="${esc(r.url)}" alt=""></i>`:`<i class="txt">${esc((r.t||'?').trim().slice(0,1).toLocaleUpperCase('tr'))}</i>`).join('')};
+    const draw=(focus)=>{q('#rows').innerHTML=rows.map((r,k)=>`<div class="er" data-k="${k}"><button class="ph${r.url?' has':''}" data-ph="${k}" aria-label="Fotoğraf ekle">${r.url?`<img src="${esc(r.url)}" alt="">`:camSvg}</button><span class="ein"><input type="text" data-f="t" data-k="${k}" placeholder="Kart adı" value="${esc(r.t)}" maxlength="60"><input type="text" data-f="s" data-k="${k}" placeholder="Alt bilgi (isteğe bağlı)" value="${esc(r.s)}" maxlength="60"></span><button class="rm" data-rm="${k}" aria-label="Kartı sil">${xSvg}</button></div>`).join('');prev();
+      if(focus!=null){const el=q(`#rows input[data-k="${focus}"][data-f="t"]`);if(el){el.focus();el.scrollIntoView({block:'center',behavior:'smooth'})}}};
+    draw();
+    q('#an').oninput=prev;
+    q('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;ed.style.setProperty('--a',color);q('#sw').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+    q('#vb').onclick=e=>{const b=e.target.closest('button');if(!b)return;verb=+b.dataset.k;q('#vb').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));prev()};
+    q('#rows').oninput=e=>{const t=e.target;if(t.dataset.k==null)return;rows[+t.dataset.k][t.dataset.f]=t.value;prev()};
+    q('#rows').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.f){e.preventDefault();const k=+e.target.dataset.k;if(k===rows.length-1){rows.push({t:'',s:''});draw(k+1)}else{const n=q(`#rows input[data-k="${k+1}"][data-f="t"]`);n&&n.focus()}}};
+    q('#rows').onclick=e=>{const ph=e.target.closest('[data-ph]'),rm=e.target.closest('[data-rm]');
+      if(ph){photoRow=+ph.dataset.ph;const r=rows[photoRow];if(r.url){r.url='';r.blob=null;r.cleared=true;draw();return}q('#fi').click()}
+      if(rm){const k=+rm.dataset.rm;const r=rows[k];if(r.id)removed.push(r);rows.splice(k,1);if(!rows.length)rows.push({t:'',s:''});draw()}};
+    q('#fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||photoRow<0)return;try{const b=await shrink(f);const r=rows[photoRow];r.blob=b;r.url=URL.createObjectURL(b);r.cleared=false;draw()}catch(err){toast('Fotoğraf okunamadı')}};
+    q('#addr').onclick=()=>{rows.push({t:'',s:''});draw(rows.length-1)};
+    q('#bulkT').onclick=()=>{const b=q('#bulk');b.hidden=!b.hidden;if(!b.hidden)q('#bt').focus()};
+    q('#bAdd').onclick=()=>{const lines=q('#bt').value.split('\n').map(l=>l.trim()).filter(Boolean);if(!lines.length)return;rows=rows.filter(r=>r.t.trim()||r.url);lines.forEach(l=>{const k=l.indexOf(' - ');rows.push({t:(k>0?l.slice(0,k):l).trim(),s:k>0?l.slice(k+3).trim():''})});q('#bt').value='';q('#bulk').hidden=true;draw();toast(`${lines.length} kart eklendi`)};
+    q('#ex').onclick=close;
+    q('#ok').onclick=async()=>{
+      const name=q('#an').value.trim();if(!name){q('#an').focus();return toast('Albüme bir ad ver')}
+      const live=rows.filter(r=>r.t.trim());if(!live.length)return toast('En az bir kart ekle');
+      const used=new Set(live.filter(r=>r.id).map(r=>r.id));const items=live.map(r=>{if(!r.id){const b=slug(r.t)||'kart';let id=b,n=2;while(used.has(id))id=b+'-'+n++;used.add(id);r.id=id}return{id:r.id,t:r.t.trim(),s:r.s.trim()}});
+      const a=edit||{id:aid,custom:true};
+      Object.assign(a,{name,verb:VERBS[verb][0],past:VERBS[verb][1],unit:'kart',color,hue:0,glyph:'init',items,custom:true});
+      if(!edit)S.custom.push(a);
+      try{for(const r of live){const key=a.id+'/'+r.id;if(r.blob){await PDB.put(key,r.blob);const old=PH.get(key);if(old&&old!==r.url)URL.revokeObjectURL(old);PH.set(key,r.url)}else if(r.cleared){await PDB.del(key);PH.delete(key)}}
+        for(const r of removed.concat(rows.filter(r=>!r.t.trim()&&r.id))){const key=a.id+'/'+r.id;if(PH.has(key)){await PDB.del(key);PH.delete(key)}}}catch(err){toast('Fotoğraflar kaydedilemedi')}
+      attachPhotos();save();close();
+      if(edit){renderAlbum();toast('Albüm güncellendi')}else location.hash='a-'+a.id};
+    let armed=false;const d=q('#del');if(d)d.onclick=async e=>{if(!armed){armed=true;e.target.textContent='Emin misin?';return}
+      for(const k of [...PH.keys()].filter(k=>k.startsWith(edit.id+'/'))){try{await PDB.del(k)}catch(e){}PH.delete(k)}
+      S.custom=S.custom.filter(x=>x!==edit);delete S.got[edit.id];save();close();location.hash='';toast('Albüm silindi')};
+    if(!edit)setTimeout(()=>q('#an').focus({preventScroll:true}),350);
   });
 }
 
@@ -391,10 +476,10 @@ function backup(){
   <label for="fi">Yedekten geri yükle</label><input type="file" id="fi" accept=".json,application/json,text/plain">
   <label for="pt">ya da kopyaladığın yedeği yapıştır</label><textarea id="pt" placeholder='{"got":...}'></textarea>
   <div class="acts"><button class="btn ghost" id="cl">Kapat</button><button class="btn" id="im">Yapıştırılanı yükle</button></div>`,s=>{
-    const data=()=>JSON.stringify({v:1,at:new Date().toISOString(),...S});
-    s.querySelector('#dl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([data()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='album-yedek-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Yedek indirildi')}catch(e){toast('İndirilemedi, kopyalamayı dene')}};
-    s.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(data());toast('Yedek panoya kopyalandı')}catch(e){s.querySelector('#pt').value=data();toast('Kopyalanamadı; metin aşağıda, elle kopyala')}};
-    const load=txt=>{try{const p=JSON.parse(txt);if(!p||typeof p.got!=='object')throw 0;for(const[k,v]of Object.entries(p.got))S.got[k]=Object.assign(S.got[k]||{},v);(p.custom||[]).forEach(c=>{if(!S.custom.some(x=>x.id===c.id))S.custom.push(c)});save();close();route();toast('Yedek yüklendi')}catch(e){toast('Bu dosya geçerli bir yedek değil')}};
+    const data=async()=>{const ph={};try{const all=await PDB.all();for(const[k,v]of Object.entries(all))ph[k]=await toData(v)}catch(e){}return JSON.stringify({v:2,at:new Date().toISOString(),got:S.got,custom:JSON.parse(JSON.stringify(S.custom,(k,v)=>k==='img'?undefined:v)),photos:ph})};
+    s.querySelector('#dl').onclick=async()=>{try{const u=URL.createObjectURL(new Blob([await data()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='album-yedek-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Yedek indirildi')}catch(e){toast('İndirilemedi, kopyalamayı dene')}};
+    s.querySelector('#cp').onclick=async()=>{const d=await data();try{await navigator.clipboard.writeText(d);toast('Yedek panoya kopyalandı')}catch(e){s.querySelector('#pt').value=d;toast('Kopyalanamadı; metin aşağıda, elle kopyala')}};
+    const load=txt=>{try{const p=JSON.parse(txt);if(!p||typeof p.got!=='object')throw 0;for(const[k,v]of Object.entries(p.got))S.got[k]=Object.assign(S.got[k]||{},v);(p.custom||[]).forEach(c=>{if(!S.custom.some(x=>x.id===c.id))S.custom.push(c)});save();close();(async()=>{for(const[k,v]of Object.entries(p.photos||{})){try{const b=await (await fetch(v)).blob();await PDB.put(k,b);PH.set(k,URL.createObjectURL(b))}catch(e){}}attachPhotos();route();toast('Yedek yüklendi')})()}catch(e){toast('Bu dosya geçerli bir yedek değil')}};
     s.querySelector('#fi').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(load)};
     s.querySelector('#im').onclick=()=>{const t=s.querySelector('#pt').value.trim();if(t)load(t);else toast('Önce yedek metnini yapıştır')};
     s.querySelector('#cl').onclick=close;
@@ -474,6 +559,7 @@ $('#q').oninput=renderGrid;
 $('#newAlb').onclick=()=>newAlbum(null);
 $('#setBtn').onclick=backup;
 route();
+PDB.all().then(o=>{const ks=Object.keys(o);if(!ks.length)return;ks.forEach(k=>PH.set(k,URL.createObjectURL(o[k])));attachPhotos();if(cur)renderAlbum();else renderHome()}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
