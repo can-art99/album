@@ -159,7 +159,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .acts .btn{flex:1 1 140px}
 .hint{color:var(--mut);font-size:13px;margin:6px 0 0}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90vw;animation:up .25s}
+.toast button{flex:none;white-space:nowrap;margin-left:14px;font-weight:800;color:var(--acc);min-height:32px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.toast{display:flex;align-items:center;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90vw;animation:up .25s}
 .party{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(10,12,16,.6);animation:fade .2s;padding:20px}
 .party .box{background:var(--card);border-radius:24px;padding:30px 24px;text-align:center;max-width:340px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .party .big{width:110px;height:110px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:34px;box-shadow:0 0 0 8px rgba(255,255,255,.6),0 10px 30px rgba(0,0,0,.3)}
@@ -212,7 +213,7 @@ const medalOf=p=>{let m=null;for(const x of MEDALS)if(p>=x[0])m=x;return m};
 const col=(a,key,l=48)=>{const h=a.hue+(hash(key)%28)-14;return `hsl(${h} 62% ${l+(hash(key+'l')%10)-5}%)`};
 const glyph=(a,i)=>a.glyph==='plate'?i.y:a.glyph==='year'&&i.y?i.y:i.t.split(/\s+/).filter(w=>/[\p{L}\d]/u.test(w)).slice(0,2).map(w=>w.match(/[\p{L}\d]/u)[0]).join('').toLocaleUpperCase('tr');
 let tt;
-function toast(m){clearTimeout(tt);const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);tt=setTimeout(()=>d.remove(),2600)}
+function toast(m,act){clearTimeout(tt);const old=$('.toast');if(old)old.remove();const d=document.createElement('div');d.className='toast';const t=document.createElement('span');t.textContent=m;d.appendChild(t);if(act){const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{clearTimeout(tt);d.remove();act.fn()};d.appendChild(b)}document.body.appendChild(d);tt=setTimeout(()=>d.remove(),act?5000:2600)}
 
 // ---------- Ana sayfa ----------
 function renderHome(){
@@ -262,7 +263,8 @@ function collect(i){
   const after=pct(a);renderAlbum();
   const el=[...document.querySelectorAll('#grid .stk')].find(e=>e.dataset.id===i.id);if(el)el.classList.add(i.img?'stick':'pop');
   const hit=MEDALS.filter(m=>before<m[0]&&after>=m[0]).pop();
-  if(hit)party(a,hit);else toast(`${i.t} yapıştırıldı`);
+  const undo=()=>{delete gotOf(a)[i.id];save();close();if(cur===a)renderAlbum();else renderHome();toast(`${i.t} geri alındı`)};
+  if(hit)party(a,hit,undo);else toast(`${i.t} yapıştırıldı`,{label:'Geri al',fn:undo});
 }
 
 // ---------- Katmanlar ----------
@@ -271,8 +273,9 @@ function sheet(html,bind){layer.innerHTML=`<div class="veil"><div class="sheet" 
 function close(){layer.innerHTML=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
-function party(a,m){
-  layer.innerHTML=`<div class="party"><div class="box"><div class="big" style="background:${m[2]}">${m[0]===100?'★':'%'+m[0]}</div><h2>${m[0]===100?'Albüm tamamlandı!':m[1]+' rozet!'}</h2><p>${esc(a.name)} albümünün ${m[0]===100?'tamamını':'%'+m[0]+"'ini"} doldurdun.</p><button class="btn" id="ok">Harika</button></div></div>`;
+function party(a,m,undo){clearTimeout(tt);const ot=$(".toast");if(ot)ot.remove();
+  layer.innerHTML=`<div class="party"><div class="box"><div class="big" style="background:${m[2]}">${m[0]===100?'★':'%'+m[0]}</div><h2>${m[0]===100?'Albüm tamamlandı!':m[1]+' rozet!'}</h2><p>${esc(a.name)} albümünün ${m[0]===100?'tamamını':'%'+m[0]+"'ini"} doldurdun.</p><button class="btn" id="ok">Harika</button>${undo?'<p style="margin:14px 0 0"><button id="und" style="color:var(--mut);text-decoration:underline;min-height:40px">Yanlışlıkla mı? Geri al</button></p>':''}</div></div>`;
+  const u=layer.querySelector('#und');if(u)u.onclick=undo;
   layer.querySelector('#ok').onclick=close;layer.firstChild.addEventListener('click',e=>{if(e.target===layer.firstChild)close()});
 }
 
