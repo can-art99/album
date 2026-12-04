@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f7">
 <title>Albüm</title>
+<script>try{const t=localStorage.getItem('album-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -44,6 +45,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
 <body>
 
 <style>
+.topbtns{display:flex;gap:8px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:max(20px,env(safe-area-inset-top));padding-bottom:8px}
 .logo{font-weight:800;font-size:30px;letter-spacing:-.02em}
 .logo i{font-style:normal;color:var(--acc)}
@@ -104,7 +106,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
 <section id="home" class="wrap">
   <header class="top">
     <div class="logo">Albüm<i>.</i></div>
-    <button class="icon" id="setBtn" aria-label="Kişisel kartını oluştur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg></button>
+    <div class="topbtns"><button class="icon" id="thBtn"></button>
+    <button class="icon" id="setBtn" aria-label="Kişisel kartını oluştur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg></button></div>
   </header>
   <p class="total" id="total"></p>
   <div id="bkBox"></div>
@@ -773,6 +776,14 @@ $('#filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.da
 $('#q').oninput=renderGrid;
 $('#newAlb').onclick=()=>newAlbum(null);
 applyCovers();fetchCovers().then(ch=>{if(ch&&!layer.firstChild){if($('#album').hidden)renderHome();else renderAlbum()}}).catch(()=>{});
+// ---------- Açık / koyu mod ----------
+const sunSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const moonSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
+const sysDark=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':sysDark.matches};
+function paintTheme(){const d=isDark(),b=$('#thBtn');b.innerHTML=d?sunSvg:moonSvg;b.setAttribute('aria-label',d?'Açık moda geç':'Koyu moda geç');document.querySelector('meta[name=theme-color]').content=d?'#111318':'#f4f5f7'}
+$('#thBtn').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('album-theme',t)}catch(e){}paintTheme()};
+sysDark.addEventListener&&sysDark.addEventListener('change',paintTheme);paintTheme();
 $('#setBtn').onclick=myCard;$('#hidBtn').onclick=hiddenSheet;
 route();
 PDB.all().then(o=>{const ks=Object.keys(o);if(!ks.length)return;ks.forEach(k=>PH.set(k,URL.createObjectURL(o[k])));attachPhotos();if(cur)renderAlbum();else renderHome()}).catch(()=>{});
