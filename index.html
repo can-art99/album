@@ -118,6 +118,7 @@ html.locked,html.locked body{overflow:hidden}
 .swr.gone{transition:opacity .25s,transform .25s;opacity:0;transform:translateX(-40px)}
 .alb{--a:#888;display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px 12px 10px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -22px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .alb:active{transform:scale(.985)}
+.shelf.still .swr{animation:none}.swr.lift{z-index:6;transition:none}.swr.lift .alb{box-shadow:0 22px 44px -8px rgba(0,0,0,.5),0 0 0 2px var(--a)}.shelf.sorting .swr:not(.lift){transition:transform .22s cubic-bezier(.2,.8,.2,1)}.shelf.sorting .alb:active{transform:none}.shint{color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0}
 .shelf .swr{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
 .fan{position:relative;height:88px}
 .fan i{position:absolute;left:50%;top:8px;width:48px;height:72px;margin-left:-24px;border-radius:8px;overflow:hidden;background:var(--a);background-image:linear-gradient(160deg,rgba(255,255,255,.25),transparent 60%);box-shadow:0 0 0 2px var(--card),0 8px 16px -8px rgba(0,0,0,.6);transform-origin:50% 120%;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
@@ -248,6 +249,7 @@ html.locked,html.locked body{overflow:hidden}
   <div id="nearBox"></div>
   <button class="chipbtn homechip" id="rndAll">🎲 Bugün ne yapsam?</button>
   <div class="shelf" id="shelf"></div>
+  <p class="shint" id="shint"></p>
   <button class="newalb" id="newAlb">+ Kendi albümünü oluştur</button>
   <button class="hidbtn" id="hidBtn" hidden></button>
   <div id="recentBox"></div>
@@ -521,8 +523,8 @@ BUILTIN.forEach(a=>{a.items.forEach(i=>i.k=i.t);if(!EN)return;a.name=ALB_EN[a.id
 
 // ---------- Depolama ----------
 const KEY='album-v1';
-let S={got:{},custom:[],hidden:[],want:{}};
-try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S={got:p.got||{},custom:p.custom||[],hidden:p.hidden||[],want:p.want||{}}}}catch(e){}
+let S={got:{},custom:[],hidden:[],want:{},order:[]};
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S={got:p.got||{},custom:p.custom||[],hidden:p.hidden||[],want:p.want||{},order:p.order||[]}}}catch(e){}
 let syncHook=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='img'?undefined:v))}catch(e){toast(L('Kaydedilemedi: tarayıcı depolaması kapalı olabilir','Could not save: browser storage may be off'))}syncHook&&syncHook()};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -571,7 +573,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const trDate=s=>{if(!s)return'';const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})};
 const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
-const allAlbums=()=>BUILTIN.concat(S.custom);
+const allAlbums=()=>{const all=BUILTIN.concat(S.custom),o=S.order||[];if(!o.length)return all;const r=(a,k)=>{const i=o.indexOf(a.id);return i<0?1e4+k:i};return all.map((a,k)=>[r(a,k),a]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])};
 const albums=()=>allAlbums().filter(a=>!S.hidden.includes(a.id));
 const hiddenAlbums=()=>allAlbums().filter(a=>S.hidden.includes(a.id));
 const findAlb=id=>albums().find(a=>a.id===id);
@@ -612,12 +614,32 @@ function hiddenSheet(){
     s.querySelector('#hid').onclick=e=>{const b=e.target.closest('[data-show]');if(!b)return;showAlbum(b.dataset.show);renderHome();if(hiddenAlbums().length)hiddenSheet();else close();toast(L('Albüm geri geldi','Album restored'))};
   });
 }
-(()=>{const shelf=$('#shelf');let d=null,block=false;
-  shelf.addEventListener('pointerdown',e=>{block=false;const al=e.target.closest('.alb');if(!al||e.button)return;const row=al.parentNode;d={row,x:e.clientX,y:e.clientY,base:row.classList.contains('open')?-SWO:0,cur:0,on:false,id:e.pointerId};swClose(row)});
-  shelf.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+(()=>{const shelf=$('#shelf');let d=null,block=false,lp=null,srt=null;
+  const noLP=()=>{clearTimeout(lp);lp=null};
+  // Basılı tut ve sürükle: albümleri sırala
+  function upd(){const{row,rows,idx,tops,h}=srt,dy=(srt.y+scrollY)-srt.y0;row.style.transform=`translateY(${dy}px) scale(1.03)`;
+    const c=tops[idx]+h/2+dy;let to=idx;for(let k=idx+1;k<rows.length;k++)if(c>tops[k]+h/2)to=k;for(let k=idx-1;k>=0;k--)if(c<tops[k]+h/2)to=k;
+    if(to!==srt.to&&navigator.vibrate)try{navigator.vibrate(6)}catch(x){}srt.to=to;
+    rows.forEach((r,k)=>{if(k===idx)return;r.style.transform=idx<k&&k<=to?`translateY(${tops[k-1]-tops[k]}px)`:to<=k&&k<idx?`translateY(${tops[k+1]-tops[k]}px)`:''})}
+  function tick(){if(!srt)return;const m=90,y=srt.y,v=y<m?-(m-y)/5:y>innerHeight-m?(y-innerHeight+m)/5:0;if(v){scrollBy(0,v);upd()}srt.raf=requestAnimationFrame(tick)}
+  function startSort(row,y,pid){d=null;lp=null;const rows=[...shelf.children];if(rows.length<2)return;
+    srt={row,rows,idx:rows.indexOf(row),to:rows.indexOf(row),tops:rows.map(r=>r.offsetTop),h:row.offsetHeight,y0:y+scrollY,y,pid};
+    block=true;shelf.classList.add('sorting');row.classList.add('lift');try{row.setPointerCapture(pid)}catch(x){}
+    if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}upd();srt.raf=requestAnimationFrame(tick)}
+  function endSort(){const{row,rows,idx,to,tops,raf}=srt;cancelAnimationFrame(raf);srt=null;
+    row.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';row.style.transform=`translateY(${tops[to]-tops[idx]}px)`;
+    setTimeout(()=>{shelf.classList.remove('sorting');if(to!==idx){const ids=rows.map(r=>r.querySelector('.alb').dataset.open);ids.splice(to,0,ids.splice(idx,1)[0]);
+      S.order=ids.concat(allAlbums().map(a=>a.id).filter(x=>!ids.includes(x)));save()}
+      shelf.classList.add('still');renderHome();setTimeout(()=>shelf.classList.remove('still'),50)},210)}
+  shelf.addEventListener('touchmove',e=>{if(srt)e.preventDefault()},{passive:false});
+  shelf.addEventListener('contextmenu',e=>{if(e.target.closest('.alb'))e.preventDefault()});
+  shelf.addEventListener('pointerdown',e=>{block=false;noLP();const al=e.target.closest('.alb');if(!al||e.button)return;const row=al.parentNode;d={row,x:e.clientX,y:e.clientY,base:row.classList.contains('open')?-SWO:0,cur:0,on:false,id:e.pointerId};swClose(row);
+    if(!d.base){const y=e.clientY,pid=e.pointerId;lp=setTimeout(()=>startSort(row,y,pid),420)}});
+  shelf.addEventListener('pointermove',e=>{if(srt){if(e.pointerId===srt.pid){srt.y=e.clientY;upd()}return}
+    if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)>8||Math.abs(dy)>8)noLP();
     if(!d.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){d=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy))return;d.on=true;block=true;d.row.classList.add('drag');try{d.row.querySelector('.alb').setPointerCapture(d.id)}catch(x){}}
     d.cur=Math.min(0,Math.max(-d.row.offsetWidth,d.base+dx));swSet(d.row,d.cur)});
-  const end=e=>{if(!d||e.pointerId!==d.id)return;const{row,on,cur,base}=d;d=null;
+  const end=e=>{noLP();if(srt){if(e.pointerId===srt.pid)endSort();return}if(!d||e.pointerId!==d.id)return;const{row,on,cur,base}=d;d=null;
     if(!on){if(base&&e.type==='pointerup'){block=true;row.classList.remove('open');swSet(row,0)}return}
     row.classList.remove('drag');
     if(e.type==='pointerup'&&-cur>row.offsetWidth*.6){row.classList.add('gone');setTimeout(()=>removeAlbum(row.querySelector('.swdel').dataset.del),240);return}
@@ -638,6 +660,7 @@ function renderHome(){
   $('#shelf').innerHTML=all.map((a,k)=>{const c=count(a),p=pct(a),m=medalOf(p),cv=covers(a);
     const fan=cv.length?cv.map(x=>thumb(x)).join(''):`<i class="txt">${esc(a.name.slice(0,1))}</i>`;
     return `<div class="swr" style="--d:${k*50}ms"><button class="swdel" data-del="${esc(a.id)}" tabindex="-1">${a.custom?trashSvg:hideSvg}<span>${a.custom?L('Sil','Delete'):L('Gizle','Hide')}</span></button><button class="alb" style="--a:${acc(a)}" data-open="${esc(a.id)}"><span class="fan">${fan}</span><span class="ai"><h3>${esc(a.name)}</h3><span class="meta">${c} / ${a.items.length} ${esc(un(a,a.items.length))}${m?` · <b class="md" style="color:${m[2]}">${m[1]}</b>`:''}</span><span class="bar"><i style="width:${p}%"></i></span></span><span class="pc">${pcs(p)}</span></button></div>`}).join('');
+  $('#shint').textContent=all.length>1?L('Sıralamak için albüme basılı tutup sürükle, gizlemek için sola kaydır.','Press and hold an album to reorder, swipe left to hide.'):'';
   const hn=hiddenAlbums().length;$('#hidBtn').hidden=!hn;$('#hidBtn').textContent=`${L('Gizlenen albümler','Hidden albums')} (${hn})`;
   $('#bkBox').innerHTML=backupNotice();
   const rec=[];all.forEach(a=>{const g=S.got[a.id]||{};a.items.forEach(i=>{if(g[i.id])rec.push([g[i.id].ts||0,a,i])})});
@@ -1030,10 +1053,10 @@ async function afterLogin(){
   adb('rpc/album_touch',{method:'POST',body:'{}'}).catch(()=>{});
   await pull(true);renderAcct();
 }
-const stDoc=()=>JSON.parse(JSON.stringify({got:S.got,custom:S.custom,hidden:S.hidden,want:S.want,avatar:AV},(k,v)=>k==='img'?undefined:v));
+const stDoc=()=>JSON.parse(JSON.stringify({got:S.got,custom:S.custom,hidden:S.hidden,want:S.want,order:S.order||[],avatar:AV},(k,v)=>k==='img'?undefined:v));
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='img'?undefined:v))}catch(e){}};
 function mergeS(r){
-  const rg=r.got||{},out={got:{},custom:S.custom.slice(),hidden:[...new Set([...(S.hidden||[]),...(r.hidden||[])])],want:{}};
+  const rg=r.got||{},out={got:{},custom:S.custom.slice(),hidden:[...new Set([...(S.hidden||[]),...(r.hidden||[])])],want:{},order:(S.order&&S.order.length?S.order:r.order)||[]};
   new Set([...Object.keys(S.got),...Object.keys(rg)]).forEach(id=>{const a=S.got[id]||{},b=rg[id]||{},m={};
     new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{m[k]=!a[k]?b[k]:!b[k]?a[k]:((b[k].ts||0)>(a[k].ts||0)?b[k]:a[k])});out.got[id]=m});
   (r.custom||[]).forEach(c=>{if(!out.custom.some(x=>x.id===c.id))out.custom.push(c)});
@@ -1049,7 +1072,7 @@ async function pull(first){
     const ts=Date.parse(row.updated_at),d=row.data||{};
     const ra=avOk(d.avatar);
     if(first||dirty){if(!AV&&ra){AV=ra;avSave()}S=mergeS(d);saveLocal();attachPhotos();await push();if(!layer.innerHTML)route()}
-    else if(ts>(AS.sync||0)){if(ra){AV=ra;avSave()}S={got:d.got||{},custom:d.custom||[],hidden:d.hidden||[],want:d.want||{}};saveLocal();attachPhotos();AS.sync=ts;asSave();if(!layer.innerHTML)route()}
+    else if(ts>(AS.sync||0)){if(ra){AV=ra;avSave()}S={got:d.got||{},custom:d.custom||[],hidden:d.hidden||[],want:d.want||{},order:d.order||[]};saveLocal();attachPhotos();AS.sync=ts;asSave();if(!layer.innerHTML)route()}
   }catch(e){}finally{pulling=false}
 }
 let pt=null;
