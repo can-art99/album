@@ -390,6 +390,7 @@ html.locked,html.locked body{overflow:hidden}
 .wi{position:absolute;left:50%;top:50%;width:64px;height:64px;display:grid;place-items:center;transform:translate(-50%,-50%)}
 .wi .wd{width:52px;height:52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--a);color:#fff;box-shadow:0 10px 22px -10px rgba(0,0,0,.7),0 0 0 2px rgba(255,255,255,.12);transition:transform .4s cubic-bezier(.3,1.5,.5,1),opacity .3s,filter .3s;opacity:.72;filter:saturate(.7)}
 .wi .wd img{width:100%;height:100%;object-fit:cover}
+.wnew .wd{background:rgba(255,255,255,.06);box-shadow:none;border:2px dashed rgba(255,255,255,.45)}.wnew .wd svg{width:24px;height:24px}
 .wi .wd b{font-size:20px}
 .wi .arc{position:absolute;inset:-4px;width:72px;height:72px;transform:rotate(-90deg);pointer-events:none;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
 .wi .arc circle{fill:none;stroke:var(--a);stroke-width:3;stroke-linecap:round;filter:brightness(1.4)}
@@ -975,20 +976,19 @@ function myCard(){
 let W=null;
 function openWheel(btn){
   if(W)return closeWheel();
-  const all=albums(),n=all.length,step=360/n;
-  if(!n)return toast(L('Görünen albüm yok','No visible albums'));
+  const all=albums().concat([{id:'',neu:true,name:L('Yeni albüm','New album'),items:[]}]),n=all.length,step=360/n;
   let rot=0,sel=0,drag=null;
   const wv=document.createElement('div');wv.className='wv';
-  wv.innerHTML=`<div class="wring" role="listbox" aria-label="${L('Albüm seç','Choose album')}"><div class="wglow"></div>${all.map((a,k)=>`<button class="wi" role="option" aria-label="${esc(a.name)}" data-k="${k}" style="--a:${acc(a)}"><span class="wd">${(c=>c?`<img src="${esc(c.i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:`<b>${esc(a.name.slice(0,1))}</b>`)(covers(a,1)[0])}</span>${pct(a)?`<svg class="arc" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" pathLength="100" stroke-dasharray="${pct(a)} 100"/></svg>`:''}</button>`).join('')}<div class="wcenter"><b id="wn"></b><small id="wm"></small><button class="wgo" id="wgo">${L('Aç','Open')} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div><p class="whint">${L('Çevir ya da dokun','Spin or tap')}</p>`;
+  wv.innerHTML=`<div class="wring" role="listbox" aria-label="${L('Albüm seç','Choose album')}"><div class="wglow"></div>${all.map((a,k)=>a.neu?`<button class="wi wnew" role="option" aria-label="${esc(a.name)}" data-k="${k}"><span class="wd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`:`<button class="wi" role="option" aria-label="${esc(a.name)}" data-k="${k}" style="--a:${acc(a)}"><span class="wd">${(c=>c?`<img src="${esc(c.i.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:`<b>${esc(a.name.slice(0,1))}</b>`)(covers(a,1)[0])}</span>${pct(a)?`<svg class="arc" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" pathLength="100" stroke-dasharray="${pct(a)} 100"/></svg>`:''}</button>`).join('')}<div class="wcenter"><b id="wn"></b><small id="wm"></small><button class="wgo" id="wgo"><span id="wgl">${L('Aç','Open')}</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div><p class="whint">${L('Çevir ya da dokun','Spin or tap')}</p>`;
   document.body.appendChild(wv);btn.classList.add('on');
   const ring=wv.querySelector('.wring'),items=[...wv.querySelectorAll('.wi')];
   const R=()=>ring.clientWidth/2-44;
   const mod=(x,m)=>((x%m)+m)%m;
   const place=(anim)=>{const r=R();items.forEach((el,k)=>{const ang=(-90+k*step+rot)*Math.PI/180;el.style.transition=anim?'transform .45s cubic-bezier(.25,1.3,.4,1)':'none';el.style.transform=`translate(-50%,-50%) translate(${Math.cos(ang)*r}px,${Math.sin(ang)*r}px)`;el.classList.toggle('sel',k===sel)})};
   const pick=()=>{const k=mod(Math.round(-rot/step),n);if(k!==sel){sel=k;try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}const a=all[sel];
-    ring.style.setProperty('--c',acc(a));$('#wn').textContent=a.name;$('#wm').textContent=`${count(a)} / ${a.items.length} ${un(a,a.items.length)}`;items.forEach((el,k)=>el.classList.toggle('sel',k===sel))};
+    ring.style.setProperty('--c',a.neu?'#8a8f9c':acc(a));$('#wn').textContent=a.name;$('#wm').textContent=a.neu?L('Kendin oluştur','Make your own'):`${count(a)} / ${a.items.length} ${un(a,a.items.length)}`;$('#wgl').textContent=a.neu?L('Oluştur','Create'):L('Aç','Open');items.forEach((el,k)=>el.classList.toggle('sel',k===sel))};
   const snap=()=>{rot=Math.round(rot/step)*step;pick();place(true)};
-  const go=()=>{const a=all[sel];closeWheel(false,()=>{location.hash='a-'+a.id})};
+  const go=()=>{const a=all[sel];closeWheel(false,()=>{if(a.neu)gate(()=>newAlbum(null));else location.hash='a-'+a.id})};
   const ang=e=>{const b=ring.getBoundingClientRect();return Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2))*180/Math.PI};
   ring.addEventListener('pointerdown',e=>{if(e.target.closest('#wgo'))return;drag={a0:ang(e),r0:rot,x:e.clientX,y:e.clientY,moved:false,t:e.target};ring.setPointerCapture(e.pointerId)});
   ring.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;if(!drag.moved)return;let d=ang(e)-drag.a0;if(d>180)d-=360;if(d<-180)d+=360;rot=drag.r0+d;pick();place(false)});
