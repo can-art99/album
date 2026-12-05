@@ -921,15 +921,15 @@ async function aTok(){
   if(!AS)return null;
   if(Date.now()<AS.exp-60000)return AS.at;
   try{const r=await fetch(AUTH.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:hdr(),body:JSON.stringify({refresh_token:AS.rt})});
-    if(r.status===400||r.status===401){AS=null;asSave();renderAcct();return null}
+    if(r.status===400||r.status===401){let c='';try{c=(await r.clone().json()).error_code||''}catch(e){}if(c==='refresh_token_not_found'||c==='refresh_token_already_used'||c==='session_not_found'||c==='bad_jwt'){AS=null;asSave();renderAcct();return null}return AS.at}
     if(!r.ok)return AS.at;
     const j=await r.json();AS.at=j.access_token;AS.rt=j.refresh_token;AS.exp=Date.now()+j.expires_in*1000;asSave();return AS.at}catch(e){return AS.at}
 }
 async function adb(path,opt){opt=opt||{};const t=await aTok();if(!t)throw new Error('auth');return fetch(AUTH.url+'/rest/v1/'+path,Object.assign({},opt,{headers:Object.assign(hdr(t),opt.headers||{})}))}
 async function signIn(name,pw){
-  try{const r=await fetch(AUTH.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:hdr(),body:JSON.stringify({email:name+'@album.example.com',password:pw})});
-    if(!r.ok)return r.status===400?'cred':'net';
-    const j=await r.json();AS={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,id:j.user.id,name,admin:false,sync:0};asSave();
+  try{const r=await fetch(AUTH.url+'/functions/v1/album-login',{method:'POST',headers:hdr(),body:JSON.stringify({username:name,password:pw})});
+    if(r.status===401)return 'cred';if(r.status===429)return 'locked';if(!r.ok)return 'net';
+    const j=await r.json();AS={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,id:j.user_id,name,admin:false,sync:0};asSave();
     await afterLogin();return ''}catch(e){return 'net'}
 }
 async function signUp(name,pw){
@@ -978,22 +978,22 @@ function renderAcct(){const el=$('#acct');if(!el)return;
   el.innerHTML=AS?`<span>@${esc(AS.name)}</span>${AS.admin?`<button id="goAdmin">${L('Yönetim','Admin')}</button>`:''}<button id="logout">${L('Çıkış yap','Sign out')}</button>`:`<button id="login">${L('Giriş yap / Kayıt ol','Sign in / Sign up')}</button>`}
 const gate=fn=>{if(AS)fn();else authSheet(fn)};
 function authSheet(after){
-  let mode='in',err='',uv='';
-  const ERR={cred:L('Kullanıcı adı veya şifre hatalı','Wrong username or password'),taken:L('Bu kullanıcı adı alınmış','That username is taken'),net:L('Bağlantı kurulamadı, tekrar dene','Could not connect, try again'),busy:L('Şu an çok kayıt var, biraz sonra dene','Too many sign-ups right now, try later'),bu:L('Kullanıcı adı 3-20 karakter olmalı: a-z, rakam, _','Username must be 3-20 characters: a-z, digits, _'),bp:L('Şifre en az 6 karakter olmalı','Password must be at least 6 characters')};
+  let mode='in',err='',uv='',pv='';
+  const ERR={cred:L('Kullanıcı adı veya şifre hatalı','Wrong username or password'),taken:L('Bu kullanıcı adı alınmış','That username is taken'),net:L('Bağlantı kurulamadı, tekrar dene','Could not connect, try again'),busy:L('Şu an çok kayıt var, biraz sonra dene','Too many sign-ups right now, try later'),locked:L('Çok fazla hatalı deneme, 10 dakika sonra tekrar dene','Too many failed attempts, try again in 10 minutes'),bu:L('Kullanıcı adı 3-20 karakter olmalı: a-z, rakam, _','Username must be 3-20 characters: a-z, digits, _'),bp:L('Şifre en az 6 karakter olmalı','Password must be at least 6 characters')};
   const show=()=>sheet(`<h2>${mode==='in'?L('Giriş yap','Sign in'):L('Hesap oluştur','Create account')}</h2>
   <p class="sub">${after?L('Yeni albüm oluşturmak için hesap gerekir. Hazır albümler hesapsız da kullanılır.','You need an account to create new albums. Built-in albums work without one.'):L('Albümlerin diğer telefonlarda da açılsın.','Open your albums on other phones too.')}</p>
   <div class="seg"><button data-m="in" class="${mode==='in'?'on':''}">${L('Giriş','Sign in')}</button><button data-m="up" class="${mode==='up'?'on':''}">${L('Kayıt ol','Sign up')}</button></div>
   <label for="au">${L('Kullanıcı adı','Username')}</label><input type="text" id="au" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" value="${esc(uv)}">
-  <label for="ap">${L('Şifre','Password')}</label><div class="pw"><input type="password" id="ap" autocomplete="${mode==='in'?'current-password':'new-password'}" maxlength="72"><button type="button" id="pwt" aria-label="${L('Şifreyi göster','Show password')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div>
+  <label for="ap">${L('Şifre','Password')}</label><div class="pw"><input type="password" id="ap" autocomplete="${mode==='in'?'current-password':'new-password'}" maxlength="72" value="${esc(pv)}"><button type="button" id="pwt" aria-label="${L('Şifreyi göster','Show password')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div>
   ${mode==='up'?`<p class="sub" style="margin:8px 0 0;font-size:13px">${L('Şifreni unutursan hesap kurtarılamaz, bir yere not al.','If you forget your password the account cannot be recovered, so write it down.')}</p>`:''}
   <p class="aerr" id="ae">${esc(err)}</p>
   <div class="acts"><button class="btn ghost" id="ac">${L('Vazgeç','Cancel')}</button><button class="btn" id="ago">${mode==='in'?L('Giriş yap','Sign in'):L('Kayıt ol','Sign up')}</button></div>`,v=>{
     const u=v.querySelector('#au'),p=v.querySelector('#ap'),go=v.querySelector('#ago'),ae=v.querySelector('#ae');
-    v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{uv=u.value;mode=b.dataset.m;err='';show()});
+    v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{uv=u.value;pv=p.value;mode=b.dataset.m;err='';show()});
     v.querySelector('#ac').onclick=close;
     v.querySelector('#pwt').onclick=e=>{const t=e.currentTarget;const on=p.type==='password';p.type=on?'text':'password';t.classList.toggle('on',on);t.setAttribute('aria-label',on?L('Şifreyi gizle','Hide password'):L('Şifreyi göster','Show password'))};
     [u,p].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click()}});
-    go.onclick=async()=>{const name=normU(u.value),pw=p.value;uv=u.value;
+    go.onclick=async()=>{const name=normU(u.value),pw=p.value;uv=u.value;pv=pw;
       if(!/^[a-z0-9_]{3,20}$/.test(name)){ae.textContent=ERR.bu;return}
       if(mode==='up'&&pw.length<6){ae.textContent=ERR.bp;return}
       if(!pw){ae.textContent=ERR.cred;return}
