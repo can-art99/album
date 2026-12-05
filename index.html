@@ -146,6 +146,7 @@ html.locked,html.locked body{overflow:hidden}
 .sheet input[type=password]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:16px}
 .sheet input[type=password]:focus{outline:none;border-color:var(--ink)}
 .sheet .seg button{flex:1}
+.pw{position:relative}.pw input{padding-right:52px!important}.pw button{position:absolute;right:0;top:0;width:50px;height:100%;display:grid;place-items:center;color:var(--mut)}.pw button svg{width:22px;height:22px}.pw button .sl{display:none}.pw button.on{color:var(--ink)}.pw button.on .sl{display:block}
 .aerr{color:#e0352b;font-weight:600;font-size:14px;min-height:20px;margin:10px 0 0}
 #admin{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 #admin .sub{color:var(--mut)}#admin h3{font-size:17px;margin:22px 0 8px}
@@ -983,13 +984,14 @@ function authSheet(after){
   <p class="sub">${after?L('Yeni albüm oluşturmak için hesap gerekir. Hazır albümler hesapsız da kullanılır.','You need an account to create new albums. Built-in albums work without one.'):L('Albümlerin diğer telefonlarda da açılsın.','Open your albums on other phones too.')}</p>
   <div class="seg"><button data-m="in" class="${mode==='in'?'on':''}">${L('Giriş','Sign in')}</button><button data-m="up" class="${mode==='up'?'on':''}">${L('Kayıt ol','Sign up')}</button></div>
   <label for="au">${L('Kullanıcı adı','Username')}</label><input type="text" id="au" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" value="${esc(uv)}">
-  <label for="ap">${L('Şifre','Password')}</label><input type="password" id="ap" autocomplete="${mode==='in'?'current-password':'new-password'}" maxlength="72">
+  <label for="ap">${L('Şifre','Password')}</label><div class="pw"><input type="password" id="ap" autocomplete="${mode==='in'?'current-password':'new-password'}" maxlength="72"><button type="button" id="pwt" aria-label="${L('Şifreyi göster','Show password')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 4l16 16"/></svg></button></div>
   ${mode==='up'?`<p class="sub" style="margin:8px 0 0;font-size:13px">${L('Şifreni unutursan hesap kurtarılamaz, bir yere not al.','If you forget your password the account cannot be recovered, so write it down.')}</p>`:''}
   <p class="aerr" id="ae">${esc(err)}</p>
   <div class="acts"><button class="btn ghost" id="ac">${L('Vazgeç','Cancel')}</button><button class="btn" id="ago">${mode==='in'?L('Giriş yap','Sign in'):L('Kayıt ol','Sign up')}</button></div>`,v=>{
     const u=v.querySelector('#au'),p=v.querySelector('#ap'),go=v.querySelector('#ago'),ae=v.querySelector('#ae');
     v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{uv=u.value;mode=b.dataset.m;err='';show()});
     v.querySelector('#ac').onclick=close;
+    v.querySelector('#pwt').onclick=e=>{const t=e.currentTarget;const on=p.type==='password';p.type=on?'text':'password';t.classList.toggle('on',on);t.setAttribute('aria-label',on?L('Şifreyi gizle','Hide password'):L('Şifreyi göster','Show password'))};
     [u,p].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click()}});
     go.onclick=async()=>{const name=normU(u.value),pw=p.value;uv=u.value;
       if(!/^[a-z0-9_]{3,20}$/.test(name)){ae.textContent=ERR.bu;return}
