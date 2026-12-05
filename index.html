@@ -140,6 +140,21 @@ html.locked,html.locked body{overflow:hidden}
 .recent .stk{flex:0 0 96px;scroll-snap-align:start}
 .newalb{width:100%;margin-top:14px;border:2px dashed var(--line);border-radius:18px;min-height:64px;color:var(--mut);font-weight:700}
 .foot{color:var(--mut);font-size:13px;text-align:center;padding:12px 0 40px}
+.topr{display:flex;gap:10px;align-items:center}
+.hbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);transition:transform .15s}
+.hbtn svg{width:20px;height:20px}.hbtn:active{transform:scale(.9)}
+.hbtn.av,.av{background:linear-gradient(135deg,#ff6a3d,#e0352b);color:#fff;font-weight:800;font-size:18px;border:0;box-shadow:0 2px 8px rgba(224,53,43,.3)}
+.av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:24px;flex:none}
+.av.guest{background:var(--slot);color:var(--mut);box-shadow:none}.av.guest svg{width:28px;height:28px}
+.pf .who{display:flex;gap:14px;align-items:center;margin-bottom:6px}.pf .who b{font-size:20px;display:block}.pf .who small{color:var(--mut);font-size:14px}
+.pf .rows{margin-top:14px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
+.pf .r{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 14px;font-weight:600;font-size:15.5px;text-align:left}
+.pf .r+.r{border-top:1px solid var(--line)}.pf .r svg{width:21px;height:21px;color:var(--mut);flex:none}.pf .r i{margin-left:auto;color:var(--mut);font-style:normal}
+.pf h4{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:18px 2px 8px}
+.pf .set{display:flex;align-items:center;justify-content:space-between;gap:12px}.pf .set span{font-weight:600}
+.pf .sg{display:flex;background:var(--slot);border-radius:11px;padding:3px}.pf .sg button{padding:0 14px;min-height:36px;border-radius:8px;font-size:13.5px;font-weight:700;color:var(--mut)}.pf .sg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pf .out{display:block;width:100%;text-align:center;margin-top:12px;padding:12px;color:#e0352b;font-weight:700}
+.pf .in{width:100%;margin-top:14px}
 .acct{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:18px;color:var(--mut);font-size:14px}
 .acct button{min-height:40px;padding:0 12px;font-weight:700;text-decoration:underline;color:var(--ink)}
 .acct span{font-weight:700;color:var(--ink)}
@@ -158,8 +173,7 @@ html.locked,html.locked body{overflow:hidden}
 <section id="home" class="wrap">
   <header class="top">
     <div class="logo">Albüm<i>.</i></div>
-    <div class="topbtns"><button class="icon" id="stBtn" aria-label="İstatistikler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg></button><button class="icon" id="thBtn"></button><button class="icon" id="lgBtn"></button>
-    <button class="icon" id="setBtn" aria-label="Kişisel kartını oluştur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg></button></div>
+    <div class="topr"><button class="hbtn" id="thBtn"></button><button class="hbtn" id="prBtn"></button></div>
   </header>
   <p class="total" id="total"></p>
   <div id="bkBox"></div>
@@ -169,7 +183,6 @@ html.locked,html.locked body{overflow:hidden}
   <button class="newalb" id="newAlb">+ Kendi albümünü oluştur</button>
   <button class="hidbtn" id="hidBtn" hidden></button>
   <div id="recentBox"></div>
-  <div class="acct" id="acct"></div>
   <p class="foot">Giriş yapmazsan veriler yalnızca bu cihazda saklanır. Ara sıra yedek almayı unutma.<br>Görseller: TMDB, Google Books, Open Library, Wikimedia Commons (fotoğrafçılarına teşekkürler).</p>
 </section>
 
@@ -974,8 +987,22 @@ async function push(){
 syncHook=sched;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AS&&Date.now()-lastPull>30000)pull()});
 function hit(){try{if(AS&&AS.admin)return;const d=new Date().toISOString().slice(0,10);if(localStorage.getItem('album-hit')===d)return;localStorage.setItem('album-hit',d);fetch(AUTH.url+'/rest/v1/rpc/album_hit',{method:'POST',headers:hdr(),body:'{}'}).catch(()=>{})}catch(e){}}
-function renderAcct(){const el=$('#acct');if(!el)return;
-  el.innerHTML=AS?`<span>@${esc(AS.name)}</span>${AS.admin?`<button id="goAdmin">${L('Yönetim','Admin')}</button>`:''}<button id="logout">${L('Çıkış yap','Sign out')}</button>`:`<button id="login">${L('Giriş yap / Kayıt ol','Sign in / Sign up')}</button>`}
+const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+function renderAcct(){const b=$('#prBtn');if(!b)return;
+  b.classList.toggle('av',!!AS);b.innerHTML=AS?esc(AS.name.charAt(0).toUpperCase()):PERSON;b.setAttribute('aria-label',AS?'@'+AS.name:L('Giriş yap','Sign in'))}
+function profSheet(){
+  const al=albums(),tot=al.reduce((n,a)=>n+count(a),0),all=al.reduce((n,a)=>n+a.items.length,0);
+  const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const who=AS?`<div class="who"><div class="av">${esc(AS.name.charAt(0).toUpperCase())}</div><div><b>@${esc(AS.name)}</b><small>${tot} / ${all} ${L('kart','cards')}</small></div></div>`
+   :`<div class="who"><div class="av guest">${PERSON}</div><div><b>${L('Misafir','Guest')}</b><small>${L('Veriler bu cihazda saklanır','Data stays on this device')}</small></div></div>`;
+  const rows=`<div class="rows"><button class="r" id="pfSt">${ic('<path d="M5 20v-7M12 20V4M19 20v-10"/>')}${L('İstatistiklerim','My statistics')}<i>${tot} ${L('kart','cards')}</i></button><button class="r" id="pfCard">${ic('<path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/>')}${L('Kişisel kartımı oluştur','Create my personal card')}<i>›</i></button>${AS&&AS.admin?`<button class="r" id="goAdmin">${ic('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>')}${L('Yönetim','Admin')}<i>›</i></button>`:''}</div>`;
+  sheet(`<div class="pf">${who}${AS?'':`<button class="btn in" id="login">${L('Giriş yap / Kayıt ol','Sign in / Sign up')}</button>`}${rows}<h4>${L('Ayarlar','Settings')}</h4><div class="set"><span>${L('Dil','Language')}</span><div class="sg" id="pfLang"><button data-l="tr" class="${EN?'':'on'}">Türkçe</button><button data-l="en" class="${EN?'on':''}">English</button></div></div>${AS?`<button class="out" id="logout">${L('Çıkış yap','Sign out')}</button>`:''}<button class="btn ghost" id="pfX" style="width:100%;margin-top:10px">${L('Kapat','Close')}</button></div>`,v=>{
+    v.querySelector('#pfX').onclick=close;
+    v.querySelector('#pfSt').onclick=()=>{stLimit=15;close();location.hash='istatistik'};
+    v.querySelector('#pfCard').onclick=()=>{close();myCard()};
+    v.querySelectorAll('#pfLang button').forEach(b=>b.onclick=()=>{if((b.dataset.l==='en')===EN)return;try{localStorage.setItem('album-lang',b.dataset.l)}catch(e){return toast(L('Dil kaydedilemedi','Could not save language'))}location.reload()});
+  });
+}
 const gate=fn=>{if(AS)fn();else authSheet(fn)};
 function authSheet(after){
   let mode='in',err='',uv='',pv='';
@@ -1046,7 +1073,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#back')){if(history.length>1&&location.hash)history.back();else location.hash='';return}
   if(e.target.closest('#delAlb')){newAlbum(cur);return}
   if(e.target.closest('#login')){authSheet();return}
-  if(e.target.closest('#logout')){logout();toast(L('Çıkış yapıldı','Signed out'));return}
+  if(e.target.closest('#logout')){close();logout();toast(L('Çıkış yapıldı','Signed out'));return}
   if(e.target.closest('#goAdmin')){location.hash='admin';return}
   if(e.target.closest('#bulkRm')){bulkRemove(cur);return}
   if(e.target.closest('#rnd')){suggest(cur);return}
@@ -1064,11 +1091,9 @@ $('#ofBtn').onclick=()=>{ofOpen=!ofOpen;renderOrig()};
 $('#newAlb').onclick=()=>gate(()=>newAlbum(null));
 applyCovers();fetchCovers().then(ch=>{if(ch&&!layer.firstChild){if(!$('#stats').hidden)renderStats();else if($('#album').hidden)renderHome();else renderAlbum()}}).catch(()=>{});
 // ---------- Dil düğmesi ve sabit metinler ----------
-$('#lgBtn').textContent=EN?'TR':'EN';$('#lgBtn').setAttribute('aria-label',L('Switch to English','Türkçeye geç'));
-$('#lgBtn').onclick=()=>{try{localStorage.setItem('album-lang',EN?'tr':'en')}catch(e){return toast(L('Dil kaydedilemedi','Could not save language'))}location.reload()};
 document.documentElement.lang=LANG;
 if(EN){const set=(q,t)=>$(q).textContent=t,attr=(q,n,t)=>$(q).setAttribute(n,t);
-  attr('#stBtn','aria-label','Statistics');attr('#setBtn','aria-label','Create your personal card');attr('#q','placeholder','Search this album');
+  attr('#q','placeholder','Search this album');
   ['All','Collected','Missing','Wishlist'].forEach((t,k)=>$('#filt').children[k].textContent=t);
   attr('#rnd','aria-label','Pick one at random');attr('#ofBtn','aria-label','Turkish / international filter');set('#rndAll','🎲 What should I do today?');set('#newAlb','+ Create your own album');
   $('#home .foot').innerHTML='Without an account your data stays on this device only. Back it up now and then.<br>Images: TMDB, Google Books, Open Library, Wikimedia Commons (thanks to the photographers).'}
@@ -1081,8 +1106,7 @@ const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='d
 function paintTheme(){const d=isDark(),b=$('#thBtn');b.innerHTML=d?sunSvg:moonSvg;b.setAttribute('aria-label',d?L('Açık moda geç','Switch to light mode'):L('Koyu moda geç','Switch to dark mode'));document.querySelector('meta[name=theme-color]').content=d?'#111318':'#f4f5f7'}
 $('#thBtn').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('album-theme',t)}catch(e){}paintTheme()};
 sysDark.addEventListener&&sysDark.addEventListener('change',paintTheme);paintTheme();
-$('#stBtn').onclick=()=>{stLimit=15;location.hash='istatistik'};
-$('#setBtn').onclick=myCard;$('#hidBtn').onclick=hiddenSheet;
+$('#hidBtn').onclick=hiddenSheet;$('#prBtn').onclick=profSheet;
 route();
 hit();if(AS){aTok().then(()=>{if(AS){adb('rpc/album_is_admin',{method:'POST',body:'{}'}).then(r=>r.ok?r.json():null).then(v=>{if(AS&&typeof v==='boolean'&&v!==AS.admin){AS.admin=v;asSave();renderAcct()}}).catch(()=>{});adb('rpc/album_touch',{method:'POST',body:'{}'}).catch(()=>{});pull()}})}
 PDB.all().then(o=>{const ks=Object.keys(o);if(!ks.length)return;ks.forEach(k=>PH.set(k,URL.createObjectURL(o[k])));attachPhotos();if(!$('#stats').hidden)renderStats();else if(cur)renderAlbum();else renderHome()}).catch(()=>{});
