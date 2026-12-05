@@ -193,7 +193,7 @@ html.locked,html.locked body{overflow:hidden}
 .abar .seg button{flex:1;padding:0 4px}
 .abar .orig{margin:0}.abar .orig[hidden]{display:none}.abar .orig button{flex:1;justify-content:center;padding:0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;padding:12px 0 60px}
-.stk{position:relative;aspect-ratio:3/4;border-radius:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:10px;overflow:hidden}
+.stk{position:relative;aspect-ratio:2/3;border-radius:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:10px;overflow:hidden}
 .stk.got{color:#fff;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.14);transform:rotate(var(--r,0deg))}
 :root[data-theme=dark] .stk.got{border-color:#e9ebef}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stk.got{border-color:#e9ebef}}
@@ -446,7 +446,8 @@ const IK={url:'https://pudvhutasugdkwsklnlc.supabase.co/rest/v1/works',key:'sb_p
 let COV={};try{COV=JSON.parse(localStorage.getItem('album-covers'))||{}}catch(e){}
 const IKALIAS={tatlilar:{Magnolia:'Muzlu Puding',Brownie:'-'}};
 const ikKey=(a,i)=>(CATS[a.id]||[]).map(c=>COV[c+'/'+((IKALIAS[a.id]||{})[i.k]||i.k)]).find(Boolean);
-function applyCovers(){BUILTIN.forEach(a=>a.items.forEach(i=>{if(i.ext)i.img=ikKey(a,i)||(i.wiki&&COV[i.wiki])||''}))}
+const LIMG={diziler:{'The West Wing':'img/west-wing.jpg','The Twilight Zone':'img/twilight-zone.jpg','Avatar: Son Hava Bükücü':'img/avatar.jpg'}};
+function applyCovers(){BUILTIN.forEach(a=>a.items.forEach(i=>{const lo=(LIMG[a.id]||{})[i.t];if(lo){i.img=lo;return}if(i.ext)i.img=ikKey(a,i)||(i.wiki&&COV[i.wiki])||''}))}
 async function fetchIkilem(next){const cats=[...new Set(Object.values(CATS).flat())];
   // Sunucu tek istekte en fazla 1000 satır veriyor: sayfa sayfa al
   for(let off=0;off<20000;){const r=await fetch(`${IK.url}?select=category,title,image_url&category=in.(${cats.join(',')})&image_url=not.is.null&order=category,title&limit=1000&offset=${off}`,{headers:{apikey:IK.key}});if(!r.ok)return;
