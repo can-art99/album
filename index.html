@@ -179,11 +179,19 @@ html.locked,html.locked body{overflow:hidden}
 .ms small{position:absolute;top:14px;left:0;transform:translateX(-50%);font-size:11.5px;font-weight:600;white-space:nowrap;opacity:.6;transition:opacity .4s}
 .ms:last-child small{transform:translateX(-85%)}
 .ms.on small{opacity:1}
-.tools{display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px 8px;margin:0 -16px;position:sticky;top:0;background:var(--bg);z-index:5}
-.tools input{flex:1 1 180px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.abar{display:flex;flex-direction:column;gap:10px;padding:14px 16px 10px;margin:0 -16px;position:sticky;top:0;background:var(--bg);z-index:5}
+.abar .sr{display:flex;gap:8px}
+.abar input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.abar .sq{flex:0 0 44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:19px;position:relative}
+.abar .sq[hidden]{display:none}
+.abar .sq svg{width:20px;height:20px}
+.abar .sq.open{border-color:var(--ink)}
+.abar .sq.act::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:5px;background:#ffc43d}
 .seg{display:flex;background:var(--slot);border-radius:12px;padding:3px}
 .seg button{min-height:38px;padding:0 12px;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.abar .seg button{flex:1;padding:0 4px}
+.abar .orig{margin:0}.abar .orig[hidden]{display:none}.abar .orig button{flex:1;justify-content:center;padding:0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;padding:12px 0 60px}
 .stk{position:relative;aspect-ratio:3/4;border-radius:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:10px;overflow:hidden}
 .stk.got{color:#fff;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.14);transform:rotate(var(--r,0deg))}
@@ -212,7 +220,6 @@ html.locked,html.locked body{overflow:hidden}
 .stk .wb.on{color:#ffc43d}.stk .wb.on svg{fill:currentColor}
 .stk.miss.pic.wanted{border-color:#ffc43d}.stk.miss.wanted{border-color:#ffc43d}
 .stk.miss.pic.wanted img{opacity:.45;filter:none}
-.tools{display:flex;gap:8px;margin:0 0 14px}
 .chipbtn{min-height:42px;padding:0 16px;border-radius:21px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px}
 .homechip{display:block;width:100%;margin:-10px 0 18px}
 .bkn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;margin-bottom:16px;border-radius:18px;background:var(--card);border:1px solid #ffc43d}
@@ -238,14 +245,17 @@ html.locked,html.locked body{overflow:hidden}
 <section id="album" hidden>
   <div class="ahead" id="ahead"></div>
   <div class="wrap">
-    <div class="tools">
-      <input id="q" type="search" placeholder="Albümde ara" autocomplete="off">
+    <div class="abar">
+      <div class="sr">
+        <input id="q" type="search" placeholder="Albümde ara" autocomplete="off">
+        <button class="sq" id="ofBtn" aria-label="Yerli / yabancı filtresi" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
+        <button class="sq" id="rnd" aria-label="Rastgele öner">🎲</button>
+      </div>
       <div class="seg" id="filt">
         <button data-f="all" class="on">Tümü</button><button data-f="got">Toplanan</button><button data-f="miss">Eksik</button><button data-f="want">İstek</button>
       </div>
+      <div class="chips orig" id="orig" hidden></div>
     </div>
-    <div class="chips orig" id="orig" hidden></div>
-    <div class="tools"><button class="chipbtn" id="rnd">🎲 Rastgele öner</button></div>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -553,7 +563,9 @@ function stk(a,i,got,extra=''){
 // ---------- Albüm sayfası ----------
 let cur=null,filt='all',orig='all';const lastP={};
 const inOrig=(a,i)=>orig==='all'||!a.origin||(orig==='loc')===!!i.loc;
-function renderOrig(){const a=cur,el=$('#orig');el.hidden=!a.origin;if(!a.origin)return;
+let ofOpen=false;
+function renderOrig(){const a=cur,el=$('#orig'),bt=$('#ofBtn');bt.hidden=!a.origin;el.hidden=!a.origin||!ofOpen;
+  bt.classList.toggle('open',ofOpen);bt.classList.toggle('act',orig!=='all');bt.setAttribute('aria-expanded',ofOpen);if(!a.origin)return;
   const n=a.items.filter(i=>i.loc).length;
   el.innerHTML=[['all',L('Hepsi','All'),a.items.length],['loc',L('Yerli','Turkish'),n],['for',L('Yabancı','International'),a.items.length-n]].map(x=>`<button data-o="${x[0]}" class="${orig===x[0]?'on':''}">${x[1]} <small>${x[2]}</small></button>`).join('')}
 function renderAlbum(){
@@ -890,7 +902,7 @@ function routeNow(){
   $('#stats').hidden=h!=='istatistik';
   if(h==='istatistik'){cur=null;$('#home').hidden=true;$('#album').hidden=true;renderStats();window.scrollTo(0,0)}
   else if(h.startsWith('a-')&&findAlb(h.slice(2))){
-    const a=findAlb(h.slice(2));if(cur!==a){cur=a;filt='all';orig='all';$('#q').value='';document.querySelectorAll('#filt button').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'))}
+    const a=findAlb(h.slice(2));if(cur!==a){cur=a;filt='all';orig='all';ofOpen=false;$('#q').value='';document.querySelectorAll('#filt button').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'))}
     $('#home').hidden=true;$('#album').hidden=false;fresh=true;renderAlbum();window.scrollTo(0,0);
   }else{cur=null;$('#album').hidden=true;$('#home').hidden=false;renderHome()}
 }
@@ -912,7 +924,8 @@ document.addEventListener('click',e=>{
 });
 $('#filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#filt button').forEach(x=>x.classList.toggle('on',x===b));renderGrid()};
 $('#q').oninput=renderGrid;
-$('#orig').onclick=e=>{const b=e.target.closest('button');if(!b)return;orig=b.dataset.o;renderOrig();renderGrid()};
+$('#orig').onclick=e=>{const b=e.target.closest('button');if(!b)return;orig=b.dataset.o;ofOpen=false;renderOrig();renderGrid()};
+$('#ofBtn').onclick=()=>{ofOpen=!ofOpen;renderOrig()};
 $('#newAlb').onclick=()=>newAlbum(null);
 applyCovers();fetchCovers().then(ch=>{if(ch&&!layer.firstChild){if(!$('#stats').hidden)renderStats();else if($('#album').hidden)renderHome();else renderAlbum()}}).catch(()=>{});
 // ---------- Dil düğmesi ve sabit metinler ----------
@@ -922,7 +935,7 @@ document.documentElement.lang=LANG;
 if(EN){const set=(q,t)=>$(q).textContent=t,attr=(q,n,t)=>$(q).setAttribute(n,t);
   attr('#stBtn','aria-label','Statistics');attr('#setBtn','aria-label','Create your personal card');attr('#q','placeholder','Search this album');
   ['All','Collected','Missing','Wishlist'].forEach((t,k)=>$('#filt').children[k].textContent=t);
-  set('#rnd','🎲 Pick one at random');set('#rndAll','🎲 What should I do today?');set('#newAlb','+ Create your own album');
+  attr('#rnd','aria-label','Pick one at random');attr('#ofBtn','aria-label','Turkish / international filter');set('#rndAll','🎲 What should I do today?');set('#newAlb','+ Create your own album');
   $('#home .foot').innerHTML='Your data stays on this device only. Back it up now and then.<br>Images: TMDB, Google Books, Open Library, Wikimedia Commons (thanks to the photographers).'}
 
 // ---------- Açık / koyu mod ----------
