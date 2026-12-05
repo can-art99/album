@@ -162,6 +162,8 @@ html.locked,html.locked body{overflow:hidden}
 .ahead{color:#fff;padding:max(14px,env(safe-area-inset-top)) 0 22px;background-image:radial-gradient(110% 120% at 100% 0%,rgba(255,255,255,.18),transparent 55%),linear-gradient(180deg,transparent,rgba(0,0,0,.12))}
 .ahead .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .ahead .icon{background:rgba(255,255,255,.16);border:0;color:#fff}
+.ahead .hr{display:flex;gap:8px;margin-left:auto}
+.ahead .icon.bulk{display:flex;align-items:center;gap:6px;width:auto;padding:0 13px;font-size:13px;font-weight:700}.ahead .icon.bulk svg{width:17px;height:17px}
 .ahead h1{font-size:clamp(30px,8vw,44px);font-weight:800;margin:16px 0 8px;letter-spacing:-.02em}
 .ahead p{margin:0;opacity:.9}
 .ahead .hm{display:flex;align-items:baseline;gap:6px;font-size:15px;opacity:.92;font-variant-numeric:tabular-nums}
@@ -557,7 +559,7 @@ function renderOrig(){const a=cur,el=$('#orig');el.hidden=!a.origin;if(!a.origin
 function renderAlbum(){
   const a=cur;if(!a)return;const c=count(a),p=pct(a),prevP=lastP[a.id]??0;
   $('#ahead').style.backgroundColor=acc(a);
-  $('#ahead').innerHTML=`<div class="wrap"><div class="row"><button class="icon" id="back" aria-label="${L('Geri','Back')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>${a.custom?`<button class="icon" id="delAlb" aria-label="${L('Albümü düzenle','Edit album')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>`:''}</div><h1>${esc(a.name)}</h1><p class="hm"><b>${c}</b> / ${a.items.length} ${esc(un(a,a.items.length))}<span class="hp">${pcs(p)}</span></p><div class="trk"><i class="fill" style="width:${prevP}%"></i>${MEDALS.map(m=>`<span class="ms${p>=m[0]?' on':''}${prevP<m[0]&&p>=m[0]?' new':''}" style="left:${m[0]}%;--m:${m[2]}"><span class="dot"></span><small>${m[1]}</small></span>`).join('')}</div></div>`;
+  $('#ahead').innerHTML=`<div class="wrap"><div class="row"><button class="icon" id="back" aria-label="${L('Geri','Back')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="hr">${c?`<button class="icon bulk" id="bulkRm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>${L('Toplu kaldır','Remove all')}</button>`:''}${a.custom?`<button class="icon" id="delAlb" aria-label="${L('Albümü düzenle','Edit album')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>`:''}</span></div><h1>${esc(a.name)}</h1><p class="hm"><b>${c}</b> / ${a.items.length} ${esc(un(a,a.items.length))}<span class="hp">${pcs(p)}</span></p><div class="trk"><i class="fill" style="width:${prevP}%"></i>${MEDALS.map(m=>`<span class="ms${p>=m[0]?' on':''}${prevP<m[0]&&p>=m[0]?' new':''}" style="left:${m[0]}%;--m:${m[2]}"><span class="dot"></span><small>${m[1]}</small></span>`).join('')}</div></div>`;
   lastP[a.id]=p;requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('#ahead .fill');if(f)f.style.width=p+'%'}));
   renderOrig();renderGrid();
 }
@@ -578,6 +580,16 @@ function collect(i){
   const hit=MEDALS.filter(m=>before<m[0]&&after>=m[0]).pop();
   const undo=()=>{delete gotOf(a)[i.id];if(wanted)(S.want[a.id]||(S.want[a.id]={}))[i.id]=wanted;save();close();if(cur===a)renderAlbum();else renderHome();toast(L(`${i.t} geri alındı`,`${i.t} removed`))};
   if(hit)party(a,hit,undo);else toast(L(`${i.t} yapıştırıldı`,`${i.t} added`),{label:L('Geri al','Undo'),fn:undo});
+}
+
+// ---------- Toplu kaldırma ----------
+function bulkRemove(a){const n=count(a);if(!n)return;
+  sheet(`<h2>${L('Yapışan kartlar kaldırılsın mı?','Remove all stickers?')}</h2><p class="sub">${EN?`${n} collected ${n===1?'card':'cards'} in ${esc(a.name)} will be removed, along with their dates, ratings and notes.`:`${esc(a.name)} albümünde topladığın ${n} kart kaldırılacak. Tarih, puan ve notları da silinir.`}</p>
+  <div class="acts"><button class="btn ghost" id="cl">${L('Vazgeç','Cancel')}</button><button class="btn danger" id="yes">${L(`Evet, ${n} kartı kaldır`,`Yes, remove ${n}`)}</button></div>`,s=>{
+    s.querySelector('#cl').onclick=close;
+    s.querySelector('#yes').onclick=()=>{const old=S.got[a.id];S.got[a.id]={};save();close();renderAlbum();
+      toast(L(`${n} kart kaldırıldı`,`${n} ${n===1?'card':'cards'} removed`),{label:L('Geri al','Undo'),fn:()=>{S.got[a.id]=Object.assign({},old,S.got[a.id]);save();if(cur===a&&!$('#album').hidden)renderAlbum();else if(!$('#home').hidden)renderHome();toast(L('Kartlar geri geldi','Cards restored'))}})};
+  });
 }
 
 // ---------- Katmanlar ----------
@@ -889,6 +901,7 @@ document.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){location.hash='a-'+o.dataset.open;return}
   if(e.target.closest('#back')){if(history.length>1&&location.hash)history.back();else location.hash='';return}
   if(e.target.closest('#delAlb')){newAlbum(cur);return}
+  if(e.target.closest('#bulkRm')){bulkRemove(cur);return}
   if(e.target.closest('#rnd')){suggest(cur);return}
   if(e.target.closest('#rndAll')){suggest();return}
   if(e.target.closest('#bkGo')){backup();return}
